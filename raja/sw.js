@@ -1,5 +1,5 @@
 /*! © 2026 مدرسة الرجاء للصفوف ١-٤. جميع الحقوق محفوظة. */
-var V='raja-v8';
+var V='raja-v9';
 var CORE=['./','index.html','style.css','j.js','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-64.png','icons/mark.webp','images/kids.webp','images/k0.webp','images/k1.webp','images/k2.webp','images/k3.webp','images/k4.webp','images/k5.webp','images/k6.webp','images/k7.webp','fonts/Cairo.woff','fonts/BalooBhaijaan2.woff'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){});}));}).then(function(){return self.skipWaiting();}));});
