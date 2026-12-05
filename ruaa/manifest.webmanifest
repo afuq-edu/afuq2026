@@ -1,0 +1,20 @@
+{
+  "name": "رؤى · الزيارات الإشرافية ومتابعة خطة المدرسة",
+  "short_name": "رؤى",
+  "description": "الزيارات الإشرافية، ومتابعة تنفيذ خطة المدرسة، وجدول المهام اليومي لفريق الإشراف",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D2635",
+  "theme_color": "#0D2635",
+  "categories": ["education","productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
