@@ -1,4 +1,4 @@
-var V='mirqat-v2';
+var V='mirqat-v3';
 var CORE=['./','index.html','style.css','app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
 'data/g5.js','data/g6.js','data/g7.js','data/g8.js','data/g9.js','data/g10.js','data/g11.js','data/g12.js','data/library.js'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
