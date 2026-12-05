@@ -1,3 +1,3 @@
 /* منصة مقفلة: الملفات مشفّرة ويفكها هذا العامل على جهاز المعلمة بعد إدخال كلمة المرور. */
-self.LOCK={slug:'asila',v:'asila-l3ddd88f9bb',pub:['sw.js','lock.json','manifest.webmanifest']};
+self.LOCK={slug:'asila',v:'asila-l237aae60d6',pub:['sw.js','lock.json','manifest.webmanifest']};
 importScripts('../lock/lock-sw.js');
