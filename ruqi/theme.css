@@ -1,0 +1,108 @@
+/* ==========================================================================
+   قالب «رُقيّ» · theme.css
+   طبقة الرموز (Design Tokens) — كل الألوان والمقاسات تُقرأ من هنا فقط.
+   لإنشاء موقع جديد بهذا الأسلوب: غيّر قيم هذا الملف (أو أضف هوية جديدة
+   [data-brand="..."]) ولا تلمس ui.css.
+   --------------------------------------------------------------------------
+   السمات على <html>:
+     data-mode  = dark | light        (الوضع الليلي/النهاري، زر الشمس)
+     data-brand = ruqi | sand | olive (الهوية اللونية، تُغيَّر من «دليل القالب»)
+     data-size  = 0 | 1 | 2           (حجم الخط من أداة إمكانية الوصول)
+   ========================================================================== */
+
+:root{
+  /* الخطوط */
+  --font-body: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+  --font-brand: "Aref Ruqaa", "Amiri", serif;      /* شعار الجهة فقط */
+  --font-latin: "Tajawal", "Segoe UI", sans-serif;
+
+  /* سلّم المقاسات */
+  --fs-xs: .78rem; --fs-sm: .88rem; --fs-md: 1rem; --fs-lg: 1.18rem;
+  --fs-xl: 1.5rem; --fs-2xl: 2.1rem; --fs-3xl: clamp(2.2rem, 4.6vw, 3.6rem);
+
+  /* المسافات والانحناءات */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 24px; --r-pill: 999px;
+  --wrap: 1400px;          /* أقصى عرض للمحتوى */
+  --header-h: 80px;
+
+  /* الحركة */
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --t-fast: .18s; --t-med: .35s; --t-slow: .7s;
+}
+
+/* ---------- الهوية الافتراضية: «رُقيّ» كحلي-فيروزي وذهبي ---------- */
+:root, [data-brand="ruqi"]{
+  --brand-1: #0B2F52;   /* كحلي عميق: بداية التدرّج */
+  --brand-2: #0B5A73;   /* أزرق بحري */
+  --brand-3: #0E7C80;   /* فيروزي: نهاية التدرّج */
+  --brand-ink: #0A3C55; /* لون الأزرار الداكنة في الوضع النهاري */
+  --gold: #F3C334;      /* زر الدعوة (تسجيل الدخول، الفقاعة) */
+  --gold-ink: #2A2100;  /* نص فوق الذهبي */
+  --gold-soft: #F7DA7A;
+  --signal: #E5484D;    /* شارة التنبيهات */
+  --ok: #2FA37A;
+}
+/* هوية بديلة: «رمل» عنابي ورملي */
+[data-brand="sand"]{
+  --brand-1: #3A1424; --brand-2: #6B2236; --brand-3: #8C4A3A;
+  --brand-ink: #5A1C2E; --gold: #E9B872; --gold-ink: #2C1608; --gold-soft: #F3D7A8;
+}
+/* هوية بديلة: «زيتون» أخضر وذهبي */
+[data-brand="olive"]{
+  --brand-1: #12301F; --brand-2: #1F5132; --brand-3: #3E7A3A;
+  --brand-ink: #1B4A2D; --gold: #D9B44A; --gold-ink: #231B02; --gold-soft: #EBD48E;
+}
+
+/* ---------- الوضع الليلي (افتراضي، كما في المرجع) ---------- */
+:root, [data-mode="dark"]{
+  --page-bg: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 48%, var(--brand-3) 100%);
+  --page-solid: var(--brand-1);
+  --text: #F3F8FA;
+  --text-2: rgba(232,242,246,.78);
+  --text-3: rgba(232,242,246,.56);
+  --line: rgba(255,255,255,.16);
+  --line-2: rgba(255,255,255,.28);
+  --panel: rgba(255,255,255,.07);         /* الألواح الزجاجية */
+  --panel-2: rgba(255,255,255,.11);
+  --panel-hover: rgba(255,255,255,.14);
+  --panel-blur: blur(14px) saturate(130%);
+  --card: rgba(255,255,255,.06);          /* بطاقات الصفحات الداخلية */
+  --card-text: var(--text);
+  --inner-bg: color-mix(in srgb, var(--brand-1) 88%, #000);  /* خلفية المحتوى تحت الشريط */
+  --chip: rgba(255,255,255,.12);
+  --field: rgba(255,255,255,.08);
+  --shadow: 0 18px 40px -18px rgba(0,0,0,.55);
+  --shadow-sm: 0 6px 18px -10px rgba(0,0,0,.5);
+  --menu-bg: #FFFFFF; --menu-text: #12384B; --menu-line: #E4ECF0; --menu-icon-bg: #EEF4F7;
+  --btn-dark: rgba(255,255,255,.14); --btn-dark-text: #fff;
+  color-scheme: dark;
+}
+
+/* ---------- الوضع النهاري ---------- */
+[data-mode="light"]{
+  --page-bg: #EEF3F5;
+  --page-solid: #EEF3F5;
+  --text: #12313F;
+  --text-2: #4A6270;
+  --text-3: #7C909B;
+  --line: #DCE5EA;
+  --line-2: #C9D6DD;
+  --panel: #FFFFFF;
+  --panel-2: #F4F8FA;
+  --panel-hover: #F0F6F8;
+  --panel-blur: none;
+  --card: #FFFFFF;
+  --card-text: #12313F;
+  --inner-bg: #EEF3F5;
+  --chip: #E9F0F3;
+  --field: #FFFFFF;
+  --shadow: 0 18px 40px -24px rgba(16,52,70,.35);
+  --shadow-sm: 0 6px 18px -12px rgba(16,52,70,.3);
+  --btn-dark: var(--brand-ink); --btn-dark-text: #fff;
+  color-scheme: light;
+}
+
+/* حجم الخط (إمكانية الوصول) */
+[data-size="1"]{ font-size: 17.5px; }
+[data-size="2"]{ font-size: 19px; }
