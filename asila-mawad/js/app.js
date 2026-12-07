@@ -65,7 +65,7 @@ function loginView(msg) {
       '<p>نظام رقمي متكامل لإدارة بيانات المواد الأساسية وحفظها وتحليلها ومتابعة مؤشراتها، بقاعدة بيانات دائمة وآمنة وصلاحيات لكل مستخدم.</p>' +
       '<ul class="feat">' +
         '<li>' + I('db') + 'قاعدة بيانات دائمة ومحمية</li><li>' + I('chart') + 'مؤشرات وتحليل فوري</li>' +
-        '<li>' + I('report') + 'تقارير شهرية وسنوية: Excel وPDF وطباعة</li><li>' + I('log') + 'سجل كامل للعمليات والتعديلات</li></ul>' +
+        '<li>' + I('report') + 'تقارير شهرية وسنوية للطباعة والتصدير</li><li>' + I('log') + 'سجل كامل للعمليات والتعديلات</li></ul>' +
       '<div class="credits"><span class="pill">' + I('edit') + 'إعداد: ' + esc(C.prep) + '</span><span class="pill">' + I('star') + 'مديرة المدرسة: ' + esc(C.principal) + '</span></div>' +
     '</div>' +
     '<form class="login-card panel" id="loginF" autocomplete="on">' +
