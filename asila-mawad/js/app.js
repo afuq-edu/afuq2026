@@ -161,10 +161,12 @@ function render() {
   ST.route = n.r; document.body.setAttribute('data-page', n.r || 'home');
   $$('.nav-i,#drawer a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-r') === n.r); });
   var y = scrollY, same = $('#main').getAttribute('data-r') === n.r;
+  if (!same) ST.rt = Date.now();
   $('#main').innerHTML = (PAGES[n.r] || PAGES[''])();
   $('#main').setAttribute('data-r', n.r);
   $$('.banner canvas').forEach(function (c) { net(c, true); });
   if (AFTER[n.r]) AFTER[n.r]();
+  if (window.Life) Life.after(n.r, !same || Date.now() - (ST.rt || 0) < 2500);
   if (same) scrollTo(0, y);
 }
 addEventListener('hashchange', function () { closeAll(); render(); scrollTo(0, 0); });
@@ -191,7 +193,7 @@ var PAGES = {}, AFTER = {};
 /* ---------- لوحة المؤشرات ---------- */
 PAGES[''] = function () {
   var C = cfg(), all = recList(), P = (periodSel('dash'), ST.f.dash), L = inP(all, P), A = agg(L), T = overallT();
-  var h = banner('لوحة المؤشرات', esc(C.school) + ' · ' + periodName(P) + ' · إعداد: ' + esc(C.prep) + ' · مديرة المدرسة: ' + esc(C.principal));
+  var h = window.heroLive ? heroLive(C, P, L) : banner('لوحة المؤشرات', esc(C.school) + ' · ' + periodName(P));
   h += '<div class="inner-page"><div class="wrap">';
   h += '<div class="toolbar">' + periodSel('dash') + '<span class="count">آخر تحديث: ' + today() + '</span>' + (can('add') ? '<button class="btn-gold" data-act="add">' + I('plus') + 'إضافة سجل</button>' : '') + '</div>';
   if (!all.length) {

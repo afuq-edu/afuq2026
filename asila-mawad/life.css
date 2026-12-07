@@ -1,0 +1,190 @@
+/* =====================================================================
+   «طبقة الحياة» لمنصة أصيلة · life.css
+   ===================================================================== */
+/* ---------- خلفية حيّة عامة: توهّجات بطيئة ---------- */
+body:not(.lg)::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 35% at 15% 20%,rgba(14,155,160,.16),transparent 70%),radial-gradient(35% 30% at 85% 75%,rgba(243,195,52,.09),transparent 70%),radial-gradient(30% 30% at 70% 10%,rgba(91,141,239,.10),transparent 70%);
+  animation:drift 38s ease-in-out infinite alternate}
+[data-mode="light"] body:not(.lg)::after{opacity:.55}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}}
+
+/* ---------- الرأس ---------- */
+.hd::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 30%,#0E9BA0 50%,var(--gold) 70%,transparent);background-size:200% 100%;animation:thread 9s linear infinite;opacity:.75}
+@keyframes thread{to{background-position:-200% 0}}
+.logo svg{transition:transform .8s var(--ease)}
+.logo:hover svg{transform:rotate(45deg) scale(1.05)}
+.logo b{background:linear-gradient(100deg,#fff 40%,var(--gold-soft) 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,60%{background-position:120% 0}100%{background-position:-120% 0}}
+.readbar{position:fixed;top:0;inset-inline:0;height:3px;z-index:80;background:linear-gradient(90deg,var(--gold),#0E9BA0);transform-origin:right;transform:scaleX(0);pointer-events:none}
+.sync .sdot{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 2px var(--brand-1),0 0 0 6px rgba(47,163,122,.25)}}
+
+/* ---------- البطل الحيّ ---------- */
+.hero-live{padding:34px 0 40px;min-height:300px;display:flex;align-items:center}
+.hero-live .hl-glow{position:absolute;inset:0;background:radial-gradient(50% 80% at 80% 30%,rgba(243,195,52,.14),transparent 60%);pointer-events:none}
+.hl-in{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;width:min(var(--wrap),100% - 32px)}
+.hl-greet{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;color:var(--gold-soft);margin:10px 0 0!important;animation:fadeUp .7s var(--ease) both}
+.hl-sun{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(243,195,52,.6);animation:sunp 2.4s ease-out infinite}
+@keyframes sunp{to{box-shadow:0 0 0 14px rgba(243,195,52,0)}}
+.hero-live h1{margin:2px 0 6px!important}
+.hl-sub{opacity:.85;animation:fadeUp .8s .5s var(--ease) both}
+.hl-tick{display:flex;gap:10px;align-items:flex-start;margin-top:16px;max-width:760px;padding:10px 16px;border-radius:var(--r-md);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);font-size:.95rem;animation:fadeUp .8s .7s var(--ease) both;min-height:48px}
+.hl-tick svg{color:var(--gold);margin-top:3px}
+#hlTip{transition:opacity .45s,transform .45s}
+#hlTip.out{opacity:0;transform:translateY(6px)}
+.hl-side{display:flex;align-items:center;gap:22px}
+.hl-orb{width:200px;height:200px;filter:drop-shadow(0 12px 30px rgba(0,0,0,.35))}
+.orb{width:100%;height:100%;overflow:visible}
+.orb-star{transform-origin:100px 100px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb-arc{animation:arc 1.6s .2s var(--ease) both}
+@keyframes arc{from{stroke-dasharray:0 var(--c)}}
+.orb-dot{transform-origin:100px 100px;transform:rotate(var(--deg));animation:dot 1.6s .2s var(--ease) both;filter:drop-shadow(0 0 6px #F7DA7A)}
+@keyframes dot{from{transform:rotate(0)}}
+.orb-v{font-size:34px;font-weight:800;fill:#fff;font-family:var(--font-body)}
+.orb-l{font-size:12px;fill:rgba(255,255,255,.75);font-family:var(--font-body)}
+.orb-s{font-size:11px;font-weight:700;font-family:var(--font-body);fill:var(--gold-soft)}
+.orb-s.st-ok{fill:#7FE0B8}.orb-s.st-low{fill:#FF9EA1}
+.hl-time{display:grid;gap:2px;text-align:center;padding:14px 18px;border-radius:var(--r-lg);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);min-width:170px}
+.hl-time b{font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr}
+.hl-time span{font-size:.82rem;opacity:.85}
+
+/* ---------- عناوين تظهر كلمة كلمة ---------- */
+.banner h1 .w{display:inline-block;animation:word .7s calc(var(--i) * 120ms + 100ms) var(--ease) both}
+@keyframes word{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+.banner .crumbs,.banner>.wrap>p{animation:fadeUp .7s .3s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- ظهور البطاقات بالتتابع ---------- */
+.rv{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .7s var(--ease) var(--rd,0ms),transform .7s var(--ease) var(--rd,0ms)}
+.rv.in{opacity:1;transform:none}
+.subj.rv.in,.kpi.rv.in{transition:opacity .7s var(--ease) var(--rd,0ms),transform .35s var(--ease)}
+
+/* ---------- ضوء يتبع المؤشر ---------- */
+.kpi,.subj,.box,.ucard,.panel{position:relative}
+.kpi::before,.subj::before,.box::before,.ucard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(247,218,122,.10),transparent 60%)}
+.kpi:hover::before,.subj:hover::before,.box:hover::before,.ucard:hover::before{opacity:1}
+[data-mode="light"] .kpi::before,[data-mode="light"] .subj::before,[data-mode="light"] .box::before{background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(14,124,128,.07),transparent 60%)}
+.box>*,.kpi>*,.subj>*{position:relative}
+.subj,.kpi{transition:transform .35s var(--ease),box-shadow .35s;will-change:transform}
+.subj:hover,.kpi:hover{box-shadow:0 24px 40px -22px rgba(0,0,0,.6)}
+.subj::after{content:"";position:absolute;inset-inline:18px;top:-4px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:edge 5s ease-in-out infinite;animation-delay:calc(var(--rd,0ms) + 1s)}
+@keyframes edge{0%{background-position:-60% 0}60%,100%{background-position:160% 0}}
+
+/* ---------- مؤشرات: أيقونة تطفو، حالة تنبض ---------- */
+.kpi .k-i{animation:bob 5s ease-in-out infinite}
+.kpi:nth-child(2) .k-i{animation-delay:-1s}.kpi:nth-child(3) .k-i{animation-delay:-2s}.kpi:nth-child(4) .k-i{animation-delay:-3s}.kpi:nth-child(5) .k-i{animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.kpi.st-low::after,.kpi.st-ok::after{animation:glowbar 3s ease-in-out infinite}
+@keyframes glowbar{50%{filter:brightness(1.5);box-shadow:0 0 12px currentColor}}
+.chip.st-low{animation:pulse-low 2.4s ease-in-out infinite}
+@keyframes pulse-low{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 18%,transparent)}}
+.alerts li{transition:transform .25s var(--ease),background .25s}
+.alerts li:hover{transform:translateX(-4px);background:var(--panel-hover)}
+.alerts .dot{box-shadow:0 0 0 0 currentColor;animation:sunp 2.6s ease-out infinite}
+.ins li{transition:transform .25s var(--ease)}
+.ins li:hover{transform:translateX(-4px)}
+.tbl tbody tr{transition:background .2s}
+.tbl tbody tr:hover td:first-child,.tbl tbody tr:hover th:first-child{box-shadow:inset -3px 0 0 var(--gold)}
+
+/* ---------- الرسوم تنمو (عند فتح الصفحة فقط، وليس في ورقة التقرير) ---------- */
+.anim .chart .bar{transform-box:fill-box;transform-origin:50% 100%;animation:growY .9s var(--bd,0ms) var(--ease) both}
+@keyframes growY{from{transform:scaleY(0)}}
+.anim .chart .vl{animation:fadeUp .6s calc(var(--bd,0ms) + 600ms) both}
+.anim .chart polyline.ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s .2s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.anim .chart .pt{animation:pop .4s 1.4s both}
+@keyframes pop{from{opacity:0;transform:scale(0)}}
+.chart .pt{transform-box:fill-box;transform-origin:center;transition:r .2s}
+.chart .pt:hover{r:7}
+.anim .st-bar i{transform-origin:right;animation:growX 1s var(--bd,0ms) var(--ease) both}
+@keyframes growX{from{transform:scaleX(0)}}
+.anim .ring circle:nth-child(2){animation:ringIn 1.3s .2s var(--ease) both}
+@keyframes ringIn{from{stroke-dasharray:0 999}}
+.anim .spark polyline{stroke-dasharray:400;stroke-dashoffset:400;animation:sparkD 1.8s .5s ease forwards}
+@keyframes sparkD{to{stroke-dashoffset:0}}
+.anim .heat td{animation:fadeIn .5s both}
+.anim .heat tr:nth-child(2) td{animation-delay:.05s}.anim .heat tr:nth-child(3) td{animation-delay:.1s}.anim .heat tr:nth-child(4) td{animation-delay:.15s}.anim .heat tr:nth-child(5) td{animation-delay:.2s}.anim .heat tr:nth-child(6) td{animation-delay:.25s}.anim .heat tr:nth-child(7) td{animation-delay:.3s}.anim .heat tr:nth-child(n+8) td{animation-delay:.35s}
+@keyframes fadeIn{from{opacity:0}}
+.bar{cursor:default}
+
+/* ---------- الأزرار: لمعة وتموّج ---------- */
+.btn-gold,.btn-line,.seg button,.nav-i,.pager button{position:relative;overflow:hidden}
+.btn-gold::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:gsheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes gsheen{0%,75%{left:-60%}100%{left:130%}}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rip .65s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.seg button{transition:background .3s var(--ease),color .3s}
+.burst{position:fixed;inset:0;width:100vw;height:100vh;z-index:300;pointer-events:none}
+.toast.pop.on{animation:toastPop .5s var(--ease)}
+@keyframes toastPop{0%{transform:translate(-50%,20px) scale(.9)}60%{transform:translate(-50%,-4px) scale(1.03)}100%{transform:translate(-50%,0) scale(1)}}
+.welcome>div:first-child svg{animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(243,195,52,.25))}
+.empty svg.i{animation:bob 4s ease-in-out infinite}
+
+/* ---------- العودة للأعلى ---------- */
+.totop{position:fixed;bottom:22px;left:22px;z-index:40;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--brand-1);color:var(--gold);box-shadow:0 12px 26px -10px rgba(0,0,0,.55);opacity:0;transform:translateY(16px);transition:all .35s var(--ease);pointer-events:none}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop svg:first-child{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.totop .tt-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:3}
+.totop .tt-fg{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}
+
+/* ---------- النوافذ ---------- */
+.modal{transition:background .3s}
+.dlg-box{animation:dlgIn .45s var(--ease)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.dlg-box h3::before{content:"";width:6px;height:24px;border-radius:3px;background:linear-gradient(var(--gold),#0E9BA0);flex:none}
+.form input:focus,.form select:focus,.form textarea:focus,.cfg input:focus,.cfg textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px rgba(243,195,52,.18)}
+.lvls label{transition:transform .25s var(--ease)}
+.lvls label:focus-within{transform:translateY(-3px)}
+
+/* ---------- شاشة الدخول الحيّة ---------- */
+.login-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.login-bg canvas{width:100%;height:100%;display:block}
+.login-side.live{position:relative}
+.login-side.live h1{animation:fadeUp .9s .3s var(--ease) both}
+.login-side.live h1{background:linear-gradient(100deg,var(--gold) 35%,#FFF3C4 50%,var(--gold) 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fadeUp .9s .3s var(--ease) both,sheen 6s 1.5s ease-in-out infinite}
+.login-side.live h1 span{-webkit-text-fill-color:#fff}
+.login-side.live p{animation:fadeUp .9s .55s var(--ease) both}
+.login-side.live .feat li{animation:fadeUp .7s var(--ease) both}
+.login-side.live .feat li:nth-child(1){animation-delay:.7s}.login-side.live .feat li:nth-child(2){animation-delay:.8s}.login-side.live .feat li:nth-child(3){animation-delay:.9s}.login-side.live .feat li:nth-child(4){animation-delay:1s}
+.login-side.live .credits{animation:fadeUp .7s 1.15s var(--ease) both}
+.login-card{animation:cardIn 1s .2s var(--ease) both;box-shadow:0 40px 80px -30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15)}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97)}}
+.login-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 70%,var(--gold) 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 6s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes ang{to{--ang:360deg}}
+.login-card{position:relative}
+svg.draw g>*{stroke-dasharray:300;stroke-dashoffset:300;animation:drawE 2.2s var(--ease) forwards}
+svg.draw g>*:nth-child(2){animation-delay:.25s}svg.draw g>*:nth-child(3){animation-delay:.5s}svg.draw g>*:nth-child(4){animation-delay:.8s}svg.draw g>*:nth-child(5){animation-delay:1s}svg.draw g>*:nth-child(6){animation-delay:1.2s}
+@keyframes drawE{to{stroke-dashoffset:0}}
+.login-side>svg.draw{filter:drop-shadow(0 0 18px rgba(243,195,52,.35))}
+.floaters{position:absolute;inset:0;pointer-events:none}
+.fc{position:absolute;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 40px -20px rgba(0,0,0,.6);display:grid;gap:4px;min-width:130px;animation:floatC 9s ease-in-out infinite,fadeIn 1s 1.3s both}
+.fc small{font-size:.72rem;opacity:.8}.fc b{font-size:1.25rem;color:var(--gold-soft)}
+.fc svg polyline{fill:none;stroke:#0E9BA0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s 1.6s ease forwards}
+.fc1{top:-6px;inset-inline-start:52%}
+.fc2{top:130px;inset-inline-start:76%;animation-delay:-3s,1.5s}
+.fc3{top:-70px;inset-inline-start:84%;animation-delay:-6s,1.7s}
+.rm{width:60px;height:60px}.rm text{fill:#fff;font-size:13px;font-weight:800;font-family:var(--font-body)}
+.rm circle:nth-child(2){animation:ringIn 1.8s 1.6s var(--ease) both}
+.mb{display:flex;align-items:flex-end;gap:6px;height:44px}
+.mb i{width:14px;height:var(--h);border-radius:4px 4px 2px 2px;background:var(--c);transform-origin:bottom;animation:growY 1s 1.8s var(--ease) both,breathH 4s 3s ease-in-out infinite}
+.mb i:nth-child(2){animation-delay:1.9s,3.4s}.mb i:nth-child(3){animation-delay:2s,3.8s}.mb i:nth-child(4){animation-delay:2.1s,4.2s}
+@keyframes breathH{50%{transform:scaleY(.82)}}
+@keyframes floatC{50%{transform:translateY(-12px) rotate(-1deg)}}
+.boot svg.draw{filter:drop-shadow(0 0 20px rgba(243,195,52,.4))}
+
+/* ---------- الاستجابة والهدوء ---------- */
+@media (max-width:1100px){.floaters{display:none}.hl-in{grid-template-columns:1fr}.hl-side{justify-content:flex-start}}
+@media (max-width:720px){
+  .hero-live{min-height:0;padding:22px 0 28px}
+  .hl-orb{width:130px;height:130px}.hl-time{min-width:0;padding:10px 12px}.hl-time b{font-size:1.5rem}
+  .hl-tick{font-size:.86rem}
+  .totop{bottom:16px;left:16px;width:44px;height:44px}
+}
+/* ورقة التقرير والطباعة وPDF بلا أي حركة */
+.paper *,.pdf-stage *{animation:none!important;transition:none!important}
+.paper .rv{opacity:1!important;transform:none!important}
+@media print{.readbar,.totop,.burst,.login-bg{display:none!important}body::after{display:none}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}.rv{opacity:1;transform:none}}
