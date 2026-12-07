@@ -1,6 +1,6 @@
 /* منصة أصيلة لحفظ وتحليل المواد الأساسية: يعمل دون اتصال (البيانات نفسها تحفظها Firestore على الجهاز وتُرفع عند الاتصال) */
-var V='acore-v1';
-var CORE=['./','index.html','theme.css','app.css','js/core.js','js/charts.js','js/app.js','js/reports.js','js/admin.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+var V='acore-v2';
+var CORE=['./','index.html','theme.css','app.css','js/core.js','js/charts.js','js/app.js','js/reports.js','js/admin.js','js/life.js','life.css','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf('acore-')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);
