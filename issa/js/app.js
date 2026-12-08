@@ -361,11 +361,11 @@ function tReal(X) {
     var R = X.real[r], q = REAL[r], s = esc(q.s).replace('______', '<u>' + esc(q.o[q.a]) + '</u>');
     var by = Object.keys(R.by).map(function (m) { var b = R.by[m]; return 'نموذج ' + m + ': ' + Math.round(b.c / b.n * 100) + '%'; }).join(' · ');
     var where = MODELS.filter(function (m) { return m.q.some(function (x) { return x.r === r; }); }).map(function (m) { return m.id; }).join(' و');
-    return '<div class="rq"><small>سؤال الامتحان (' + r + ') · في النماذج ' + where + '</small><div class="s">' + s + '</div><div class="en muted" style="font-size:.82rem">' + q.o.map(function (w, j) { return 'abc'[j] + '. ' + esc(w); }).join('  ·  ') + '</div>' +
+    return '<div class="rq"><small>سؤال الامتحان (' + r + ') · في النموذج ' + where + '</small><div class="s">' + s + '</div><div class="en muted" style="font-size:.82rem">' + q.o.map(function (w, j) { return 'abc'[j] + '. ' + esc(w); }).join('  ·  ') + '</div>' +
       '<b>' + (R.n ? pct(R.c / R.n * 100) : '—') + '</b><small>' + R.n + ' إجابة' + (by ? ' · ' + by : '') + '</small></div>';
   }).join('');
-  return '<h2 class="sec" style="margin-top:6px">' + I('star') + 'أسئلة الامتحان الحقيقي<small>كل سؤال يتكرر في ثلاثة نماذج متباعدة بالاختيارات نفسها</small></h2>' +
-    '<div class="panel glass" style="margin-bottom:16px"><p style="margin:0">أسئلة الاختبار القصير ٢ «Then and Now» الخمسة موزّعة على النماذج العشرة: يأتي كل سؤال مرة بجملته نفسها تقريبًا ومرة في سياق جديد، فيتعرّف الطالب الفكرة لا الحفظ. وفي كل نموذج سؤال أو سؤالان منها، وبقية الأسئلة من المهارات نفسها. نسبة الإتقان الكلية: <b>' + pct(realAcc(X)) + '</b>.</p></div>' +
+  return '<h2 class="sec" style="margin-top:6px">' + I('star') + 'أسئلة الامتحان الحقيقي<small>كل سؤال يأتي مرة واحدة في نموذج واحد بالاختيارات نفسها</small></h2>' +
+    '<div class="panel glass" style="margin-bottom:16px"><p style="margin:0">أسئلة الاختبار القصير ٢ «Then and Now» الخمسة موزّعة على النماذج العشرة: كل سؤال يأتي مرة واحدة فقط بجملته واختياراته (في النماذج 1 و3 و4 و6 و9)، وبقية الأسئلة في النماذج العشرة جديدة وتدرّب على المهارات نفسها. نسبة الإتقان الكلية: <b>' + pct(realAcc(X)) + '</b>.</p></div>' +
     '<div class="realq">' + cards + '</div>';
 }
 function exportXls() {
