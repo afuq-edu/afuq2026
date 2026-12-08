@@ -1,5 +1,5 @@
 /* =====================================================================
-   منصة الأستاذ عيسى الجهضمي · تدريبات سؤال الكلمات للصف الخامس · مدرسة الحواري
+   منصة أ. عيسى الجهضمي · تدريبات سؤال الكلمات للصف الخامس · مدرسة الحواري
    الطالب: يكتب اسمه فقط ويبدأ. المعلم: دخول بكلمة مرور ويرى الإحصائيات.
    البيانات: Firebase najm-alusbu-8613، مجموعة issa_sub (مستند لكل محاولة، إنشاء فقط،
    فلا تُكتب حالة كاملة فوق أخرى ولا يمحو جهاز عمل جهاز آخر).
@@ -9,7 +9,7 @@ var FB = {apiKey:"AIzaSyD36s5fxlmZG81sKmpcdBJM8OrTXd0_tYo",authDomain:"najm-alus
 var EMU = /[?&]emu=1/.test(location.search);
 if (EMU) FB = Object.assign({}, FB, {projectId:'demo-issa'});
 var TEACHER = 'ustadh@issa.ofuq.team', SDOM = 'talib.issa.ofuq.team', COL = 'issa_sub';
-var SCHOOL = 'مدرسة الحواري', TNAME = 'الأستاذ عيسى الجهضمي';
+var SCHOOL = 'مدرسة الحواري', TNAME = 'أ. عيسى الجهضمي';
 
 /* ---------- أدوات ---------- */
 function $(s, r) { return (r || document).querySelector(s); }
@@ -65,7 +65,7 @@ function shell(nav, body) {
   var navH = nav.map(function (n) { return '<button data-go="' + n[0] + '" class="' + (S.view === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('');
   document.body.innerHTML = sky() +
     '<header class="top"><div class="top-in">' +
-      '<div class="brand">' + emblem() + '<div>منصة عيسى الجهضمي<small>' + SCHOOL + ' · الصف الخامس</small></div></div>' +
+      '<div class="brand">' + emblem() + '<div>منصة أ. عيسى الجهضمي<small>' + SCHOOL + ' · الصف الخامس</small></div></div>' +
       '<nav class="nav">' + navH + '</nav><div class="sp"></div>' +
       '<span class="sync hide-s" id="sync"></span>' +
       '<button class="ic-btn" data-act="mode" title="الوضع الليلي / النهاري">' + I(document.documentElement.dataset.mode === 'light' ? 'moon' : 'sun') + '</button>' +
@@ -94,7 +94,7 @@ function loginView(tab, msg) {
     '<section class="login-side">' +
       '<div class="floaty f1">نماذج التدريب<b>10</b></div><div class="floaty f2">سؤال الكلمات<b>a · b · c</b></div>' +
       '<div class="emb">' + emblem() + '</div>' +
-      '<h1>منصة عيسى الجهضمي<span>تدريبات سؤال الكلمات · الصف الخامس · ' + SCHOOL + '</span></h1>' +
+      '<h1>منصة أ. عيسى الجهضمي<span>تدريبات سؤال الكلمات · الصف الخامس · ' + SCHOOL + '</span></h1>' +
       '<p>عشرة نماذج على نمط الاختبار القصير «Then and Now»: اقرأ النص واختر الإجابة الصحيحة a أو b أو c، واعرف نتيجتك فورًا مع شرح كل خطأ.</p>' +
       '<div class="feats"><div>' + I('book') + 'نص قصير بخمسة فراغات في كل نموذج</div><div>' + I('check') + 'تصحيح فوري وتلميح لكل سؤال</div>' +
       '<div>' + I('headset') + 'استمع إلى النص كاملًا بعد الحل</div><div>' + I('chart') + 'إحصائيات للمعلم بأسماء الطلاب ونتائجهم</div></div>' +
