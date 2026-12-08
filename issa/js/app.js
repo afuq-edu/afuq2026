@@ -112,7 +112,7 @@ function loginView(tab, msg) {
         '<p class="note">' + I('info') + 'الإحصائيات وأسماء الطلاب تظهر للمعلم وحده.</p></form>') +
     '</section></div><div class="modal" id="modal"><div class="dbox" id="dlg"></div></div><div class="toast" id="toast"></div>';
   var f = $('#fst') || $('#ft');
-  setTimeout(function () { var i = $('#nm') || $('#pw'); i && i.focus(); }, 50);
+  if (matchMedia('(hover:hover)').matches) setTimeout(function () { var i = $('#nm') || $('#pw'); i && i.focus(); }, 50);
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var b = f.querySelector('button[type=submit]'), er = $('#err');

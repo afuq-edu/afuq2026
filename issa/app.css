@@ -231,7 +231,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
 @media (max-width:980px){
   .login{grid-template-columns:1fr;gap:24px;padding:24px 0}
   .floaty{display:none}
-  .feats{grid-template-columns:1fr}
+  .feats,.login-side p{display:none}
+  .login-side{text-align:center}
+  .login-side .emb{width:72px;height:72px;margin:0 auto}
+  .login-side h1{font-size:2.2rem;margin:4px 0 0}
   .quiz{grid-template-columns:1fr}
   .side{position:static}
   .quiz.done .side{order:-1}
