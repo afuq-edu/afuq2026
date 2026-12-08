@@ -1,0 +1,13 @@
+    // «دروب المستقبل» /asila/ (2026-12-01): حساب المنصة الواحد يقرأ ويكتب كل شيء.
+    // منذ 2026-12-08 المنصة عامة بلا كلمة مرور: كلمة حساب المنصة مشتقة من رمز التحرير ولا تُنشر،
+    // والزائر يقرأ النسخة العامة (asila_pub، بلا البيانات الشخصية والاستشارات والاستعارة) ويفتح الملفات بمعرّفها،
+    // ويزيد عدّاد الزيارات واحدًا فقط.
+    function asilaT(){ return request.auth != null && request.auth.token.email == 'mariam@asila.ofuq.team'; }
+    match /asila_r/{id} { allow read, write: if asilaT(); }
+    match /asila_f/{id} { allow read, write: if asilaT(); allow get: if true; }
+    match /asila_pub/{id} {
+      allow read: if true;
+      allow write: if asilaT() && id != 'visits';
+      allow create: if id == 'visits' && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if id == 'visits' && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+    }
