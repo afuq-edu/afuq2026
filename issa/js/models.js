@@ -6,13 +6,9 @@
    في النص يُكتب الفراغ هكذا: {1} {2} ...
    q[i] = { o:[a,b,c], a:رقم الصحيح (0..2), k:نوع المهارة, r:رقم سؤال الامتحان الحقيقي (1..5) إن كان منه }
 
-   توزيع أسئلة الامتحان الحقيقي الخمسة (كل سؤال يتكرر ٣ مرات بتباعد، بنفس اختياراته وترتيبها):
-     R1 wrote      ← النماذج 1 و5 و8
-     R2 couldn't   ← النماذج 3 و7 و10
-     R3 keyboard   ← النماذج 2 و6 و10
-     R4 will       ← النماذج 1 و4 و8
-     R5 telescope  ← النماذج 3 و6 و9
-   مرة بالجملة نفسها تقريبًا، ومرة في سياق جديد، فيتعرّف الطالب الفكرة لا الحفظ.
+   توزيع أسئلة الامتحان الحقيقي الخمسة: كل سؤال مرة واحدة فقط (بطلب عيسى 2026-12-08)، بنفس اختياراته وترتيبها:
+     R1 wrote ← النموذج 1 · R2 couldn't ← 3 · R4 will ← 4 · R3 keyboard ← 6 · R5 telescope ← 9
+   وبقية الأسئلة جديدة من المهارات نفسها.
    ===================================================================== */
 'use strict';
 var REAL = [
@@ -36,28 +32,28 @@ var SKILLS = {
 
 var MODELS = [
   { id:1, title:'My Father\'s Letters', ar:'رسائل أبي',
-    text:'Thirty years ago, my father had no mobile phone. He {1} a letter to his friend every month. Today, he {2} messages on his phone. He reads the news on his {3}. I love space. In the future, I {4} be an astronaut. I will travel to the moon in a big {5}.',
+    text:'Thirty years ago, my father had no mobile phone. He {1} a letter to his friend every month. Today, he {2} messages on his phone. He reads the news on his {3}. I love space. When I grow up, I {4} visit the moon. I will travel there in a big {5}.',
     q:[ {o:['write','wrote','writes'], a:1, k:'past', r:1},
         {o:['send','sends','sent'], a:1, k:'present'},
         {o:['comet','laptop','planet'], a:1, k:'tech'},
-        {o:['was','will','did'], a:1, k:'future', r:4},
+        {o:['visited','will','did'], a:1, k:'future'},
         {o:['rocket','keyboard','letter'], a:0, k:'space'} ] },
 
   { id:2, title:'Grandpa\'s Village', ar:'قرية جدي',
-    text:'Sixty years ago, there was no electricity in my grandpa\'s village. People {1} candles at night. My grandpa {2} have a computer or a TV. Now, I have a computer at home. Today, I type on a {3}. Tomorrow, we {4} visit grandpa in his village. At night, we will see the bright {5} in the sky.',
+    text:'Sixty years ago, there was no electricity in my grandpa\'s village. People {1} candles at night. My grandpa {2} have a computer or a TV. Now, I have a tablet at home. Today, I draw pictures on my {3}. Tomorrow, we {4} visit grandpa in his village. At night, we will see the bright {5} in the sky.',
     q:[ {o:['use','used','uses'], a:1, k:'past'},
         {o:["didn't","doesn't","won't"], a:0, k:'past'},
-        {o:['rocket','comet','keyboard'], a:2, k:'tech', r:3},
+        {o:['tablet','comet','planet'], a:0, k:'tech'},
         {o:['went','will','did'], a:1, k:'future'},
         {o:['moon','mouse','screen'], a:0, k:'space'} ] },
 
   { id:3, title:'Life Without the Internet', ar:'الحياة بلا إنترنت',
-    text:'When my mother was young, there was no internet. She {1} books from the library. She {2} send emails because there were no computers. Today, my mother {3} e-books on her tablet. In the future, robots {4} help us at home. At night, I look at stars and planets with my {5}.',
+    text:'When my mother was young, there was no internet. She {1} books from the library. She {2} send emails because there were no computers. Today, my mother {3} e-books on her tablet. In the future, robots {4} help us at home. At night, I look at the bright {5} in the sky.',
     q:[ {o:['borrow','borrowed','borrows'], a:1, k:'past'},
         {o:["couldn't",'can','will'], a:0, k:'modal', r:2},
         {o:['read','reads','reading'], a:1, k:'present'},
         {o:['will','was','did'], a:0, k:'future'},
-        {o:['keyboard','letter','telescope'], a:2, k:'space', r:5} ] },
+        {o:['keyboard','moon','mouse'], a:1, k:'space'} ] },
 
   { id:4, title:'Space Camp', ar:'مخيم الفضاء',
     text:'Last summer, I {1} to a space camp. At the camp, we {2} a model rocket. One night, we saw a {3} with a long, bright tail. It was amazing! In the future, I {4} be an astronaut. I will fly into {5} and visit other planets.',
@@ -68,36 +64,36 @@ var MODELS = [
         {o:['space','letter','screen'], a:0, k:'space'} ] },
 
   { id:5, title:'Grandfather\'s Shop', ar:'دكان جدي',
-    text:'Fifty years ago, my grandfather had a small shop. He {1} a letter to his friend in Muscat. He {2} call his friend because he had no phone. Today, my uncle works in the shop. He uses a {3} to count the money. Next month, my uncle {4} a new shop. He will also sell things on the {5}.',
-    q:[ {o:['write','wrote','writes'], a:1, k:'past', r:1},
+    text:'Fifty years ago, my grandfather had a small shop. He {1} letters to his friends in Muscat. He {2} call his friend because he had no phone. Today, my uncle works in the shop. He uses a {3} to count the money. Next month, my uncle {4} a new shop. He will also sell things on the {5}.',
+    q:[ {o:['send','sent','sends'], a:1, k:'past'},
         {o:["can't","couldn't","won't"], a:1, k:'modal'},
         {o:['computer','comet','planet'], a:0, k:'tech'},
         {o:['opened','will open','opens'], a:1, k:'future'},
         {o:['internet','telescope','rocket'], a:0, k:'tech'} ] },
 
   { id:6, title:'Our New Computer Lab', ar:'مختبر الحاسوب الجديد',
-    text:'Our school has a new computer lab. Today, I type on a {1}. Last week, our teacher {2} us a video about space. In the video, astronauts lived in a space {3}. After school, I look at stars and planets with my {4}. Next year, my class {5} the planetarium.',
+    text:'Our school has a new computer lab. Today, I type on a {1}. Last week, our teacher {2} us a video about space. In the video, astronauts lived in a space {3}. After school, I watch space videos on my {4}. Next year, my class {5} the planetarium.',
     q:[ {o:['rocket','comet','keyboard'], a:2, k:'tech', r:3},
         {o:['show','showed','shows'], a:1, k:'past'},
         {o:['station','keyboard','letter'], a:0, k:'space'},
-        {o:['keyboard','letter','telescope'], a:2, k:'space', r:5},
+        {o:['laptop','comet','letter'], a:0, k:'tech'},
         {o:['visits','will visit','visited'], a:1, k:'future'} ] },
 
   { id:7, title:'Old Toys, New Toys', ar:'ألعاب الأمس واليوم',
-    text:'When my father was a child, he {1} with simple toys. He {2} play computer games because there were no computers. Now, children {3} games on tablets. My little brother clicks the {4} to play his favourite game. One day, I {5} make my own video game!',
+    text:'When my father was a child, he {1} with simple toys. There were no computers, so he {2} play video games. Now, children {3} games on tablets. My little brother clicks the {4} to play his favourite game. One day, I {5} make my own video game!',
     q:[ {o:['play','played','plays'], a:1, k:'past'},
-        {o:["couldn't",'can','will'], a:0, k:'modal', r:2},
+        {o:['could',"couldn't",'can'], a:1, k:'modal'},
         {o:['play','played','playing'], a:0, k:'present'},
         {o:['mouse','comet','moon'], a:0, k:'tech'},
         {o:['did','will','was'], a:1, k:'future'} ] },
 
   { id:8, title:'A Trip to the Observatory', ar:'رحلة إلى المرصد',
-    text:'Last Friday, my family {1} an observatory. After the trip, my sister {2} a letter to her friend about it. We saw Saturn through a very big {3}. Saturn is a beautiful {4} with rings. In the future, I {5} be an astronaut and go there!',
+    text:'Last Friday, my family {1} an observatory. After the trip, my sister {2} a story about it. We saw Saturn through a very big {3}. Saturn is a beautiful {4} with rings. One day, I {5} fly there in a rocket!',
     q:[ {o:['visit','visited','visits'], a:1, k:'past'},
-        {o:['write','wrote','writes'], a:1, k:'past', r:1},
+        {o:['tell','told','tells'], a:1, k:'past'},
         {o:['telescope','keyboard','letter'], a:0, k:'space'},
         {o:['planet','comet','rocket'], a:0, k:'space'},
-        {o:['was','will','did'], a:1, k:'future', r:4} ] },
+        {o:['will','was','did'], a:0, k:'future'} ] },
 
   { id:9, title:'A Night in the Desert', ar:'ليلة في الصحراء',
     text:'Last winter, we {1} in the desert for two nights. There were no lights, so we {2} see the stars very clearly. Now, at home, I look at stars and planets with my {3}. In the desert, we also saw a {4} with a bright tail. Next winter, we {5} go to the desert again.',
@@ -108,9 +104,9 @@ var MODELS = [
         {o:['went','will','did'], a:1, k:'future'} ] },
 
   { id:10, title:'Then and Now', ar:'الأمس واليوم',
-    text:'A long time ago, people had no computers. They {1} send emails because there were no computers. They wrote letters by hand. Today, I type on a {2}. I {3} my homework on the computer every day. I also watch videos on a big {4}. In the future, cars {5} fly in the sky!',
-    q:[ {o:["couldn't",'can','will'], a:0, k:'modal', r:2},
-        {o:['rocket','comet','keyboard'], a:2, k:'tech', r:3},
+    text:'A long time ago, people had no computers. They {1} watch videos because there was no internet. They wrote letters by hand. Today, I click with a {2}. I {3} my homework on the computer every day. I also watch videos on a big {4}. In the future, cars {5} fly in the sky!',
+    q:[ {o:["won't","couldn't",'can'], a:1, k:'modal'},
+        {o:['mouse','comet','rocket'], a:0, k:'tech'},
         {o:['do','did','doing'], a:0, k:'present'},
         {o:['screen','comet','letter'], a:0, k:'tech'},
         {o:['will','was','did'], a:0, k:'future'} ] }
