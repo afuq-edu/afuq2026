@@ -9,6 +9,8 @@ var FB = {apiKey:"AIzaSyD36s5fxlmZG81sKmpcdBJM8OrTXd0_tYo",authDomain:"najm-alus
 var EMU = /[?&]emu=1/.test(location.search);
 if (EMU) FB = Object.assign({}, FB, {projectId:'demo-issa'});
 var TEACHER = 'ustadh@issa.ofuq.team', SDOM = 'talib.issa.ofuq.team', COL = 'issa_sub';
+/* Firebase يشترط 6 أحرف على الأقل، والمعلم يكتب كلمة قصيرة (11): تُكمَّل هنا بلاحقة ثابتة */
+function tpw(p) { return 'issa-' + String(p).trim() + '-hawari'; }
 var SCHOOL = 'مدرسة الحواري', TNAME = 'أ. عيسى الجهضمي';
 
 /* ---------- أدوات ---------- */
@@ -34,6 +36,7 @@ try {
   CLOUD = true;
 } catch (e) { console.warn('firebase', e); }
 
+var PUB = {v:null, board:[], on:false};
 var S = {role:null, name:null, view:'home', subs:[], mine:[], unsub:null, quiz:null, online:navigator.onLine};
 addEventListener('online', function () { S.online = true; syncBadge(); });
 addEventListener('offline', function () { S.online = false; syncBadge(); });
@@ -54,6 +57,27 @@ function ensureDevice() {
     return auth.createUserWithEmailAndPassword(d.e, d.p).then(function (c) { return c.user; });
   }
 }
+
+/* ---------- اللوحة العامة: الزوار ومن أكملوا والأكثر تدريبًا ---------- */
+function pubStart() {
+  if (PUB.on || !CLOUD) return; PUB.on = true;
+  var day = new Date().toISOString().slice(0, 10);
+  if (ls('issa_vday') !== day) db.collection('issa_pub').doc('visits').set({n:firebase.firestore.FieldValue.increment(1)}, {merge:true}).then(function () { ls('issa_vday', day); }).catch(function (e) { console.warn('visits', e.code); });
+  db.collection('issa_pub').doc('visits').onSnapshot(function (d) { PUB.v = d.exists ? d.data().n : 0; drawBoards(); }, function () {});
+  db.collection('issa_board').onSnapshot(function (q) {
+    PUB.board = q.docs.map(function (d) { var x = d.data(); return {nk:d.id, name:x.name, n:x.n || 0, done:Object.keys(x.ms || {}).length}; });
+    drawBoards();
+  }, function () {});
+}
+function boardHTML(compact) {
+  var b = PUB.board, done = b.filter(function (x) { return x.done >= MODELS.length; }).length;
+  var top = b.slice().sort(function (x, y) { return y.n - x.n || y.done - x.done; }).slice(0, compact ? 5 : 10);
+  var medal = ['🥇', '🥈', '🥉'];
+  return '<div class="pb-k"><div><b>' + (PUB.v == null ? '…' : PUB.v) + '</b><small>زيارة للمنصة</small></div><div><b>' + b.length + '</b><small>طالبًا تدرّبوا</small></div><div><b>' + done + '</b><small>أكملوا النماذج العشرة</small></div></div>' +
+    '<h4>' + I('trophy') + 'الأكثر تدريبًا</h4>' +
+    (top.length ? '<ol class="pb-top">' + top.map(function (x, i) { return '<li><span class="md">' + (medal[i] || (i + 1)) + '</span><span class="nm">' + esc(x.name) + '</span><span class="ct">' + x.n + ' محاولة · ' + x.done + '/10</span></li>'; }).join('') + '</ol>' : '<p class="muted" style="margin:0">كن أول المتدرّبين!</p>');
+}
+function drawBoards() { $$('[data-board]').forEach(function (el) { el.innerHTML = boardHTML(el.dataset.board === 'c'); }); var k = $('#kv'); if (k) k.textContent = PUB.v == null ? '…' : PUB.v; }
 
 /* ---------- الهيكل ---------- */
 function sky() {
@@ -110,7 +134,7 @@ function loginView(tab, msg) {
         '<label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" dir="ltr"></label>' +
         '<p class="err" id="err">' + esc(msg || '') + '</p><button class="btn-gold big" type="submit">' + I('lock') + 'دخول</button>' +
         '<p class="note">' + I('info') + 'الإحصائيات وأسماء الطلاب تظهر للمعلم وحده.</p></form>') +
-    '</section></div><div class="modal" id="modal"><div class="dbox" id="dlg"></div></div><div class="toast" id="toast"></div>';
+    '</section><section class="pboard glass" data-board="c">' + boardHTML(true) + '</section></div><div class="modal" id="modal"><div class="dbox" id="dlg"></div></div><div class="toast" id="toast"></div>';
   var f = $('#fst') || $('#ft');
   if (matchMedia('(hover:hover)').matches) setTimeout(function () { var i = $('#nm') || $('#pw'); i && i.focus(); }, 50);
   f.addEventListener('submit', function (e) {
@@ -125,7 +149,7 @@ function loginView(tab, msg) {
     } else {
       var p = $('#pw').value; if (!p) { er.textContent = 'اكتب كلمة المرور.'; return; }
       b.disabled = true; er.textContent = '';
-      auth.signInWithEmailAndPassword(TEACHER, p).then(function () { startTeacher(); }).catch(function (e) {
+      auth.signInWithEmailAndPassword(TEACHER, tpw(p)).then(function () { startTeacher(); }).catch(function (e) {
         b.disabled = false;
         er.textContent = /too-many/.test(e.code || '') ? 'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.' : /network/.test(e.code || '') ? 'لا يوجد اتصال بالإنترنت.' : 'كلمة المرور غير صحيحة.';
       });
@@ -168,7 +192,8 @@ function renderStudent() {
     '<p>' + (done === 0 ? 'ابدأ بالنموذج الأول: اقرأ النص واختر الكلمة الصحيحة لكل فراغ.' : done < 10 ? 'أنجزت ' + done + ' من 10 نماذج' + (full ? '، منها ' + full + ' بالدرجة الكاملة' : '') + '. واصل!' : 'أنجزت النماذج العشرة كلها! ' + (full < 10 ? 'أعد النماذج التي لم تأخذ فيها الدرجة الكاملة.' : 'درجة كاملة في كل النماذج، أنت بطل!')) + '</p>' +
     (next ? '<div style="margin-top:14px"><button class="btn-gold" data-quiz="' + next + '">' + I('play') + 'ابدأ النموذج ' + next + '</button></div>' : '') + '</div>' +
     '<div class="ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="64"/><circle class="fg" id="rg" cx="75" cy="75" r="64" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg><div class="rv"><b>' + done + '/10</b><small>نماذج أنجزتها</small></div></div></section>' +
-    '<h2 class="sec">' + I('book') + 'نماذج التدريب<small>كل نموذج: نص وخمسة أسئلة a · b · c</small></h2><div class="models">' + cards + '</div>');
+    '<h2 class="sec">' + I('book') + 'نماذج التدريب<small>كل نموذج: نص وخمسة أسئلة a · b · c</small></h2><div class="models">' + cards + '</div>' +
+    '<h2 class="sec">' + I('trophy') + 'لوحة الأبطال</h2><section class="pboard glass" data-board="f">' + boardHTML(false) + '</section>');
   requestAnimationFrame(function () { setTimeout(function () { var r = $('#rg'); if (r) r.style.strokeDashoffset = C * (1 - p); }, 80); });
 }
 
@@ -241,7 +266,11 @@ function check() {
   if (sc === 5) confetti();
   if (q.preview || S.role !== 'student') return;
   var rec = {uid:'', name:S.name, nk:nkey(S.name), m:q.m.id, ans:q.ans.slice(), sc:sc, dur:Math.round((Date.now() - q.t0) / 1000), at:firebase.firestore.FieldValue.serverTimestamp(), v:1};
-  ensureDevice().then(function (u) { rec.uid = u.uid; return db.collection(COL).add(rec); })
+  ensureDevice().then(function (u) {
+    rec.uid = u.uid;
+    var ms = {}; ms[q.m.id] = 1;
+    db.collection('issa_board').doc(rec.nk).set({name:S.name, n:firebase.firestore.FieldValue.increment(1), ms:ms}, {merge:true}).catch(function (e) { console.warn('board', e.code); });
+    return db.collection(COL).add(rec); })
     .then(function () { toast(S.online ? 'حُفظت نتيجتك ' + sc + '/5' : 'حُفظت نتيجتك وستُرفع عند الاتصال'); })
     .catch(function (e) { console.warn(e); toast('لم تُحفظ النتيجة، تحقّق من الاتصال.'); });
   if (!S.online) toast('حُفظت نتيجتك وستُرفع عند الاتصال');
@@ -306,7 +335,7 @@ function tDash(X) {
   var h = '<section class="hero"><div><div class="hi">' + I('sparkle') + greet() + ' أستاذ عيسى</div><h1>لوحة الإحصائيات</h1><p>تدريبات سؤال الكلمات للصف الخامس · ' + SCHOOL + '</p>' +
     '<p style="margin-top:8px">' + (X.n ? 'تدرّب ' + X.list.length + ' طالبًا حتى الآن بـ' + X.n + ' محاولة، منها ' + todayN + ' اليوم.' : 'لم يتدرّب أي طالب بعد. شارك رابط المنصة مع طلابك: يكتب الطالب اسمه فقط ويبدأ.') + '</p></div>' +
     '<div class="ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="64"/><circle class="fg" cx="75" cy="75" r="64" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - avg / 100)) + '"/></svg><div class="rv"><b>' + (X.avg == null ? '—' : Math.round(avg) + '%') + '</b><small>متوسط الدرجات</small></div></div></section>';
-  h += '<div class="kpis">' + kpi('users', 'عدد الطلاب', X.list.length, doneAll + ' أنجزوا النماذج العشرة', 0) + kpi('report', 'عدد المحاولات', X.n, todayN + ' اليوم', .05) +
+  h += '<div class="kpis">' + kpi('eye', 'زوار المنصة', '<span id="kv">' + (PUB.v == null ? '…' : PUB.v) + '</span>', 'كل جهاز يُحسب مرة في اليوم', 0) + kpi('users', 'عدد الطلاب', X.list.length, doneAll + ' أنجزوا النماذج العشرة', 0) + kpi('report', 'عدد المحاولات', X.n, todayN + ' اليوم', .05) +
     kpi('target', 'متوسط الدرجات', pct(X.avg), 'من كل المحاولات', .1) + kpi('trophy', 'الدرجة الكاملة 5/5', pct(X.full), 'من المحاولات', .15) +
     kpi('star', 'أسئلة الامتحان الحقيقي', pct(realAcc(X)), 'نسبة الإجابات الصحيحة', .2) + '</div>';
   var mb = MODELS.map(function (m) { var M = X.mods[m.id]; return bar('نموذج ' + m.id, M.n ? M.sum / M.n / 5 * 100 : 0, M.n ? pct(M.sum / M.n / 5 * 100) : '—'); }).join('');
@@ -315,6 +344,7 @@ function tDash(X) {
     '<div class="panel glass"><h3>' + I('target') + 'الإتقان حسب المهارة</h3><div class="bars">' + sb + '</div>' +
     '<p class="muted" style="font-size:.85rem;margin:12px 0 0">أضعف مهارة تحتاج مراجعة في الحصة: <b>' + weakest(X) + '</b></p></div></div>';
   var feed = S.subs.slice(0, 12).map(function (r) { return '<div><span>' + I('user') + ' <b>' + esc(r.name) + '</b> · نموذج ' + r.m + '</span><span><span class="pill p-' + cls(r.sc * 20) + '">' + r.sc + '/5</span> <small>' + dt(r.at) + '</small></span></div>'; }).join('');
+  h += '<h2 class="sec">' + I('trophy') + 'لوحة الأبطال<small>تظهر للطلاب في صفحة الدخول</small></h2><section class="pboard glass" data-board="f">' + boardHTML(false) + '</section>';
   h += '<h2 class="sec">' + I('log') + 'آخر المحاولات<small><button class="btn-line sm" data-go="students">كل الطلاب</button></small></h2><div class="feed">' + (feed || '<div class="empty">لا محاولات بعد.</div>') + '</div>';
   return h;
 }
@@ -399,7 +429,7 @@ document.addEventListener('click', function (e) {
   if (d.go) { S.view = d.go; S.quiz = null; tView(); scrollTo(0, 0); return; }
   if (d.st) return studentModal(d.st);
   if (d.del) { if (confirmDel(t)) db.collection(COL).doc(d.del).delete().then(function () { toast('حُذفت المحاولة'); var nk = (S.subs.filter(function (r) { return r.id === d.del; })[0] || {}).nk; setTimeout(function () { nk && studentModal(nk); }, 300); }); return; }
-  if (d.delall) { if (confirmDel(t)) { var b = db.batch(); S.subs.forEach(function (r) { if (r.nk === d.delall) b.delete(db.collection(COL).doc(r.id)); }); b.commit().then(function () { toast('حُذفت محاولات الطالب'); closeModal(); tView(); }); } return; }
+  if (d.delall) { if (confirmDel(t)) { var b = db.batch(); S.subs.forEach(function (r) { if (r.nk === d.delall) b.delete(db.collection(COL).doc(r.id)); }); b.delete(db.collection('issa_board').doc(d.delall)); b.commit().then(function () { toast('حُذفت محاولات الطالب'); closeModal(); tView(); }); } return; }
   var a = d.act;
   if (a === 'check') return check();
   if (a === 'retry') return openQuiz(S.quiz.m.id, S.quiz.preview);
@@ -435,6 +465,7 @@ document.addEventListener('keydown', function (e) {
 function start() {
   document.documentElement.dataset.mode = ls('issa_mode') || 'dark';
   if (!CLOUD) { document.body.innerHTML = '<p style="padding:40px;text-align:center">تعذّر تحميل المنصة. تحقّق من الاتصال ثم أعد فتح الصفحة.</p>'; return; }
+  pubStart();
   var first = true;
   auth.onAuthStateChanged(function (u) {
     if (!first) return; first = false;
