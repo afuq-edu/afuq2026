@@ -391,3 +391,6 @@ body.lg .net{display:block}
 /* ألوان صريحة داخل ورقة التقرير (مكتبة PDF لا تفهم color-mix) */
 .paper .h-ok{background:#D4F0E4!important}.paper .h-near{background:#FCF0C6!important}.paper .h-low{background:#FADADB!important}
 .paper .chip.st-ok{background:#D4F0E4;color:#1D6B4E}.paper .chip.st-near{background:#FCF0C6;color:#7A5A00}.paper .chip.st-low{background:#FADADB;color:#A32124}.paper .chip.st-none{background:#EEF3F5;color:#4A6270}
+
+/* الأسماء في أسفل الصفحة الرئيسية فقط */
+.ft-cred{display:none}body[data-page="home"] .ft-cred{display:inline-flex}
