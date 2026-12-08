@@ -76,7 +76,7 @@ window.heroLive = function (C, P, L) {
     '<div class="hl-txt"><nav class="crumbs"><span>الرئيسية</span><span class="sep">›</span><span>' + esc(C.school) + '</span></nav>' +
       '<p class="hl-greet"><span class="hl-sun" aria-hidden="true"></span>' + greet() + (nm ? '، ' + esc(nm) : '') + '</p>' +
       '<h1>' + ws.map(function (w, i) { return '<span class="w" style="--i:' + i + '">' + w + '</span>'; }).join(' ') + '</h1>' +
-      '<p class="hl-sub">' + periodName(P) + ' · إعداد: ' + esc(C.prep) + ' · مديرة المدرسة: ' + esc(C.principal) + '</p>' +
+      '<p class="hl-sub">' + periodName(P) + '</p>' +
       '<div class="hl-tick" aria-live="polite">' + I('info') + '<span id="hlTip" data-tips="' + esc(JSON.stringify(tips)) + '">' + esc(tips[0]) + '</span></div>' +
     '</div>' +
     '<div class="hl-side"><div class="hl-orb">' + orb(A.avg, T.avg) + '</div>' +

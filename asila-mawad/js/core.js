@@ -62,7 +62,7 @@ function defCfg() {
     school: 'مدرسة أصيلة (١-١٢)',
     year: curYear(),
     prep: 'أ. مهيرة الغنبوصي',
-    principal: 'سالمة الكيلاني',
+    principal: 'سالمة الغيلاني',
     subjects: [
       {id:'ar', n:'اللغة العربية', c:'#0E9BA0', tAvg:75, tPass:90},
       {id:'ma', n:'الرياضيات', c:'#F3C334', tAvg:70, tPass:85},
@@ -83,7 +83,7 @@ var ST = {
   user: null, me: null, cfg: null, recs: {}, users: [], log: [], logLoaded: false,
   demo: false, ready: false, route: '', f: {}, page: 1
 };
-function cfg() { return ST.cfg || defCfg(); }
+function cfg() { var c = ST.cfg || defCfg(); if (c.principal === 'سالمة الكيلاني') c.principal = 'سالمة الغيلاني'; return c; }
 function can(p) { if (!ST.me) return false; if (ST.me.role === 'admin') return true; return !!(ST.me.perms && ST.me.perms[p]); }
 function isAdmin() { return !!(ST.me && ST.me.role === 'admin'); }
 function subj(id) { var s = cfg().subjects.filter(function (x) { return x.id === id; })[0]; return s || {id:id, n:id, c:'#7FB3C8', tAvg:70, tPass:85}; }

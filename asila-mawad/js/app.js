@@ -43,8 +43,8 @@ function shell() {
     '<main id="main" tabindex="-1"></main>' +
     '<footer class="ft"><div class="wrap ft-in">' +
       '<div class="ft-mark">' + emblem('currentColor') + '<span><b>منصة أصيلة لحفظ وتحليل المواد الأساسية</b><br>' + esc(C.school) + '</span></div>' +
-      '<span class="pill">' + I('edit') + 'إعداد: ' + esc(C.prep) + '</span>' +
-      '<span class="pill">' + I('star') + 'مديرة المدرسة: ' + esc(C.principal) + '</span>' +
+      '<span class="pill ft-cred">' + I('edit') + 'إعداد: ' + esc(C.prep) + '</span>' +
+      '<span class="pill ft-cred">' + I('star') + 'مديرة المدرسة: ' + esc(C.principal) + '</span>' +
       '<span class="ft-copy">© ' + new Date().getFullYear() + ' جميع الحقوق محفوظة</span>' +
     '</div></footer>' +
     '<div class="modal" id="modal"><div class="dlg-box" id="dlg" role="dialog" aria-modal="true"></div></div>' +
@@ -66,7 +66,6 @@ function loginView(msg) {
       '<ul class="feat">' +
         '<li>' + I('db') + 'قاعدة بيانات دائمة ومحمية</li><li>' + I('chart') + 'مؤشرات وتحليل فوري</li>' +
         '<li>' + I('report') + 'تقارير شهرية وسنوية للطباعة والتصدير</li><li>' + I('log') + 'سجل كامل للعمليات والتعديلات</li></ul>' +
-      '<div class="credits"><span class="pill">' + I('edit') + 'إعداد: ' + esc(C.prep) + '</span><span class="pill">' + I('star') + 'مديرة المدرسة: ' + esc(C.principal) + '</span></div>' +
     '</div>' +
     '<form class="login-card panel" id="loginF" autocomplete="on">' +
       '<div class="lc-h">' + I('shield') + '<div><h2>تسجيل الدخول</h2><p>' + esc(C.school) + '</p></div></div>' +
@@ -132,7 +131,7 @@ function onUser(u) {
 function bootCfg() {
   var ref = db.collection(COL.cfg).doc('main');
   return ref.get({source: 'server'}).then(function (d) {
-    if (d.exists) { ST.cfg = d.data(); return; }
+    if (d.exists) { ST.cfg = d.data(); if (ST.cfg.principal === 'سالمة الكيلاني') { ST.cfg.principal = 'سالمة الغيلاني'; return ref.update({principal: 'سالمة الغيلاني'}).catch(function () {}); } return; }
     var c = defCfg(); ST.cfg = c; return ref.set(c);
   }).catch(function () { return ref.get().then(function (d) { if (d.exists) ST.cfg = d.data(); }).catch(function () {}); });
 }
