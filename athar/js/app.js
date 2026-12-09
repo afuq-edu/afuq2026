@@ -1,11 +1,15 @@
 /* منصة أثر · الدخول والأحداث والتشغيل */
 'use strict';
 function loginHTML() {
-  return '<div class="login"><div class="lside"><div class="lemb">' + emblem() + '</div><h1>' + esc(DEF.platform) + '</h1><p>' + esc(DEF.school) + '<br>' + esc(DEF.field) + '</p><p class="by">إعداد وإشراف ' + esc(DEF.ownerTitle) + ':<br><b>' + esc(DEF.owner) + '</b></p>' +
-    '<ul class="lfeat"><li>' + I('eye') + 'الزيارات والتحضير وسير الخطط</li><li>' + I('chart') + 'تحليل النتائج والمقارنات</li><li>' + I('hand') + 'الدعم والتوصيات وقياس الأثر</li><li>' + I('cloud') + 'مزامنة فورية بين كل الأجهزة</li></ul></div>' +
-    '<form class="lform" id="lf" autocomplete="on"><h2>' + I('lock') + 'تسجيل الدخول</h2>' + (DEMO ? '<p class="note">' + I('info') + 'هذا <b>عرض تجريبي</b> ببيانات افتراضية. جرّبي الحسابات:</p><div class="demo-acc">' + [['fatima', 'المعلمة الأولى'], ['mona', 'معلمة'], ['idara', 'الإدارة']].map(function (a) { return '<button type="button" data-a="demofill" data-u="' + a[0] + '">' + I('user') + a[1] + '<small class="nod" dir="ltr">' + a[0] + ' / ' + DEMO_PW[a[0]] + '</small></button>'; }).join('') + '</div>' : '') +
+  return '<div class="login"><div class="login-side"><div class="emb">' + emblem() + '</div>' +
+    '<div class="floaty f1">أقسام المنصة<b>٤٣</b></div><div class="floaty f2">مزامنة<b>فورية</b></div>' +
+    '<h1>' + esc(DEF.platform) + '<span>' + esc(DEF.school) + ' · ' + esc(DEF.field) + '</span></h1>' +
+    '<p>إعداد وإشراف ' + esc(DEF.ownerTitle) + ': <b>' + esc(DEF.owner) + '</b>. ملفات المعلمات والزيارات والتحضير والنتائج والتوصيات وقياس الأثر في مكان واحد، تتزامن بين كل الأجهزة.</p>' +
+    '<div class="feats"><div>' + I('eye') + 'الزيارات والتحضير وسير الخطط</div><div>' + I('chart') + 'تحليل النتائج والمقارنات بالرسوم</div><div>' + I('hand') + 'الدعم والتوصيات وقياس الأثر</div><div>' + I('cloud') + 'مزامنة فورية وصلاحيات لكل دور</div></div></div>' +
+    '<form class="login-card" id="lf" autocomplete="on"><h2>أهلًا بكِ</h2><p class="school-line">سجّلي الدخول بحسابك في المنصة.</p>' +
+    (DEMO ? '<p class="note">' + I('info') + '<span>هذا <b>عرض تجريبي</b> ببيانات افتراضية. اختاري حسابًا للتجربة:</span></p><div class="demo-acc">' + [['fatima', 'المعلمة الأولى'], ['mona', 'معلمة'], ['idara', 'الإدارة']].map(function (a) { return '<button type="button" data-a="demofill" data-u="' + a[0] + '">' + I('user') + a[1] + '<small class="nod" dir="ltr">' + a[0] + ' / ' + DEMO_PW[a[0]] + '</small></button>'; }).join('') + '</div>' : '') +
     '<label>اسم المستخدم<input id="lu" name="username" dir="ltr" autocomplete="username" autocapitalize="off" required></label><label>كلمة المرور<input id="lp" name="password" type="password" dir="ltr" autocomplete="current-password" required></label>' +
-    '<button class="btn gold big" type="submit">' + I('out') + 'دخول</button><p class="muted" id="lmsg"></p><p class="muted small">حسابات المعلمات والإدارة تُنشئها المعلمة الأولى من «الحسابات والنسخ الاحتياطي».</p></form></div>';
+    '<button class="btn-gold big" type="submit">' + I('out') + 'دخول</button><p class="err" id="lmsg"></p><p class="note">' + I('info') + '<span>حسابات المعلمات والإدارة تُنشئها المعلمة الأولى من «الحسابات والنسخ الاحتياطي».</span></p></form></div>';
 }
 var _qtimer;
 document.addEventListener('submit', function (e) {
@@ -47,7 +51,7 @@ document.addEventListener('click', function (e) {
 var ACT = {
   close:function () { closeModal(); },
   menu:function () { document.body.classList.toggle('mopen'); },
-  mode:function () { var h = document.documentElement, m = h.dataset.mode === 'dark' ? 'light' : 'dark'; h.dataset.mode = m; ls('athar_mode', m); },
+  mode:function () { var h = document.documentElement, m = h.dataset.mode === 'dark' ? 'light' : 'dark'; h.dataset.mode = m; ls('athar_mode2', m); },
   out:function () { confirmBox('تسجيل الخروج من هذا الجهاز؟', function () { unsubAll(); auth.signOut(); location.hash = ''; }); },
   demofill:function (b) { $('#lu').value = b.dataset.u; $('#lp').value = DEMO_PW[b.dataset.u]; },
   add:function (b, id, s) { openForm(s); },
@@ -159,10 +163,10 @@ addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); windo
 addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('.mroot')) closeModal(); });
 
 /* بعد رسم كل عرض */
-function afterView(k) { document.body.classList.remove('mopen'); var t = $('#side .mi.on'); if (t && t.scrollIntoViewIfNeeded) t.scrollIntoViewIfNeeded(); }
+function afterView(k) {}
 
 function start() {
-  var m = ls('athar_mode'); if (m) document.documentElement.dataset.mode = m;
+  var m = ls('athar_mode2'); if (m) document.documentElement.dataset.mode = m;
   if ('serviceWorker' in navigator && !EMU && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
   if (!CLOUD) { $('#app').innerHTML = '<div class="empty">' + I('alert') + 'تعذّر تحميل خدمات المزامنة. تحققي من الاتصال ثم أعيدي فتح الصفحة.</div>'; return; }
   var sid = (Q.match(/[?&]s=([^&]+)/) || [])[1];

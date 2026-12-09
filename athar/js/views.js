@@ -39,7 +39,8 @@ VIEWS.dash = function (s) {
   var byG = LISTS.g.map(function (g) { var a = RES.filter(function (r) { return r.d.g === g; }); return {l:'الصف ' + g, v:wavg(a, 'avg'), n:sum(a.map(function (r) { return num(r.d.n) || 0; }))}; });
   var rst = cnt(R, function (x) { return x.st; });
   var greet = new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
-  return '<div class="hero"><div>' + logoHTML(1) + '</div><div><small>' + greet + '، ' + esc(S.me ? S.me.name : '') + '</small><h1>' + esc(C('platform')) + '</h1><p>' + esc(C('school')) + ' · ' + esc(C('field')) + '</p><p class="by">إعداد وإشراف ' + esc(C('ownerTitle')) + ': ' + esc(C('owner')) + '</p></div><div class="hdate"><b>' + fdate(td()) + '</b><small>العام ' + esc(C('year')) + ' · الفصل ' + esc(C('sem')) + '</small></div></div>' +
+  var ov = avg(rings.map(function (x) { return x[1]; }).filter(function (v) { return v != null; }));
+  return heroHTML(greet + '، ' + (S.me ? S.me.name : ''), 'لوحة التحكم', C('school') + ' · ' + C('field'), fdate(td()) + ' · العام ' + C('year') + ' · الفصل ' + C('sem') + ' · إعداد وإشراف ' + C('ownerTitle') + ': ' + C('owner'), ov, 'مؤشر الإنجاز العام') +
     '<div class="kpis">' + kp.map(function (k) { return '<div class="kpi">' + I(k[2]) + '<b>' + k[1] + '</b><small>' + k[0] + '</small></div>'; }).join('') + '</div>' +
     (al.length ? '<div class="card alerts"><h3>' + I('bell') + 'تنبيهات تحتاج انتباهك</h3>' + al.map(function (a) { return '<a class="al ' + a[2] + '" href="' + a[1] + '">' + I(a[2] === 'low' ? 'alert' : 'info') + '<span>' + a[0] + '</span>' + I('back') + '</a>'; }).join('') + '</div>' : '') +
     '<div class="card"><h3>' + I('gauge') + 'مؤشرات الإنجاز <small>(من البيانات المدخلة فعليًا؛ ن = عدد السجلات)</small></h3><div class="rings">' + rings.map(function (x) { return '<div class="rg">' + ring(x[1]) + '<b>' + x[0] + '</b><small>ن=' + x[2] + '</small></div>'; }).join('') + '</div></div>' +
@@ -51,6 +52,11 @@ VIEWS.dash = function (s) {
       '<div class="card"><h3>' + I('award') + 'متوسط النتائج حسب الصف <small>(موزون بعدد الطلبة)</small></h3>' + hbars(byG, {max:100, unit:'%', tone:1, target:C('target')}) + '</div>' +
       '<div class="card"><h3>' + I('hand') + 'حالة التوصيات</h3>' + donut(Object.keys(rst).map(function (k) { return {l:k, v:rst[k], c:tone(k) === 'ok' ? '#2FA37A' : tone(k) === 'low' ? '#C8553D' : tone(k) === 'mid' ? '#D4A63A' : null}; }), 'توصية') + '</div></div>';
 };
+function heroHTML(hi, h1, p1, p2, v, lbl) {
+  var r = 66, c = 2 * Math.PI * r, off = v == null ? c : c * (1 - Math.max(0, Math.min(100, v)) / 100);
+  return '<div class="hero"><div><div class="hi">' + I('sparkle') + esc(hi) + '</div><h1>' + esc(h1) + '</h1><p>' + esc(p1) + '</p>' + (p2 ? '<p class="p2">' + esc(p2) + '</p>' : '') + '</div>' +
+    (lbl ? '<div class="hring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="' + r + '"/><circle class="fg" cx="75" cy="75" r="' + r + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '"/></svg><div class="rv"><b>' + (v == null ? '—' : Math.round(v) + '٪') + '</b><small>' + esc(lbl) + '</small></div></div>' : '<div class="hemb">' + logoHTML(1) + '</div>') + '</div>';
+}
 function alerts() {
   var a = [], R = allRecs(), lateR = R.filter(function (x) { return isLate(x.due, x.st); }).length;
   if (lateR) a.push([lateR + ' توصية تجاوزت موعد التنفيذ', '#/support', 'low']);
@@ -106,7 +112,7 @@ VIEWS.me = function () {
   if (S.role !== 't') return VIEWS.dash(sec('dash'));
   var t = D.rec[S.tid], tasks = recs('tasks').filter(function (r) { return r.tid === S.tid && r.t_st !== 'منجزة'; }), bl = recs('bulletin').filter(function (b) { return !D.ack[b.id + '_' + S.uid]; });
   var sv = Object.keys(D.srv).map(function (k) { return Object.assign({id:k}, D.srv[k]); }).filter(function (x) { return x.st === 'open' && /المعلمات|الجميع/.test(x.aud || ''); });
-  return '<div class="hero"><div>' + logoHTML(1) + '</div><div><small>' + (new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير') + '</small><h1>' + esc(S.me.name) + '</h1><p>' + esc(C('school')) + ' · ' + esc(C('field')) + '</p></div></div>' +
+  return heroHTML(new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير', S.me.name, C('school') + ' · ' + C('field'), fdate(td()) + ' · ملفي وأعمالي', null, '') +
     '<div class="qa"><button class="btn gold" data-a="add" data-s="evidence">' + I('upload') + 'رفع شاهد</button><button class="btn" data-a="add" data-s="needs">' + I('compass') + 'احتياج تدريبي</button><button class="btn" data-a="add" data-s="suggest">' + I('inbox') + 'مقترح أو تحدٍّ</button></div>' +
     '<div class="g3"><div class="card"><h3>' + I('tasks') + 'مهامي <small>(' + tasks.length + ')</small></h3>' + (tasks.map(function (r) { return '<div class="evr link" data-a="open" data-id="' + r.id + '"><span><b>' + esc(r.d.title) + '</b><small>الموعد ' + fdate(r.d.due) + ' · ' + esc(r.t_st || 'جديدة') + '</small></span>' + (isLate(r.d.due, r.t_st) ? chip('متأخرة') : '') + '</div>'; }).join('') || '<p class="muted">لا مهام مفتوحة</p>') + '</div>' +
     '<div class="card"><h3>' + I('paper') + 'نشرات لم أقرأها <small>(' + bl.length + ')</small></h3>' + (bl.map(function (b) { return '<a class="evr link" href="#/bulletin"><span><b>' + esc(b.d.title) + '</b><small>' + fdate(b.d.date) + '</small></span></a>'; }).join('') || '<p class="muted">قرأتِ كل النشرات</p>') + '</div>' +
