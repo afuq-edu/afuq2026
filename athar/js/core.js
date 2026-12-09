@@ -186,7 +186,7 @@ function subscribe() {
 function syncBadge() {
   var b = $('#sync'); if (!b) return;
   var s = !S.online ? ['off', 'بلا اتصال: يُحفظ على الجهاز ويُرسل عند عودة الشبكة'] : S.pend ? ['mid', 'جارٍ الإرسال…'] : ['ok', 'متزامنة مع كل الأجهزة'];
-  b.className = 'sync ' + s[0]; b.title = s[1]; b.innerHTML = I('cloud') + '<span>' + s[1].split(':')[0] + '</span>';
+  b.className = 'sync ' + s[0]; b.title = s[1]; b.innerHTML = '<i></i><span>' + (s[0] === 'ok' ? 'متصل ومحفوظ' : s[1].split(':')[0]) + '</span>';
 }
 
 /* ---------- الدخول ---------- */
@@ -220,8 +220,9 @@ function scheduleRender() { clearTimeout(_rt); _rt = setTimeout(function () { if
 function modalBusy() { return !!$('.mroot.form'); }
 function route() {
   var h = location.hash.replace(/^#\/?/, '').split('/');
-  S.route = h[0] || (S.role === 't' ? 'me' : 'dash'); S.arg = h[1] ? decodeURIComponent(h[1]) : null;
-  render();
+  var nr = h[0] || (S.role === 't' ? 'me' : 'dash'), na = h[1] ? decodeURIComponent(h[1]) : null, moved = nr !== S.route || na !== S.arg;
+  S.route = nr; S.arg = na;
+  render(); if (moved && nr !== 'search') scrollTo(0, 0);
 }
 addEventListener('hashchange', function () { if (S.role) route(); });
 function render() {
@@ -237,18 +238,40 @@ function menuSecs() {
   if (S.role === 'm') return all.filter(function (s) { return !s.hide && s.k !== 'settings' && s.k !== 'custom' && s.k !== 'assistant' && s.vis !== 'admin' && (s.f || /dash|cal|compare|reports|support|teachers|visits|bulletin|tasks|needs|evidence/.test(s.special || '')); });
   return all.filter(function (s) { return !s.hide && s.vis !== 'admin' && s.k !== 'settings' && s.k !== 'custom' && s.k !== 'assistant' && s.k !== 'reports' && s.k !== 'compare' && s.k !== 'dash' && s.k !== 'surveys' && (s.f || allowT[s.k]); });
 }
+var GSHORT = {main:'الرئيسية', follow:'المتابعة الفنية', assess:'التقويم والنتائج', plans:'الخطط والإنماء', comm:'التواصل والتنظيم', quality:'الجودة والتحسين', arch:'الأرشيف والتقارير'};
+function curGroup() { if (S.route === 'g') return S.arg; if (S.route === 'me' || S.route === 'search') return S.route === 'me' ? 'me' : ''; if (S.route === 'teacher') return 'main'; var s = sec(S.route); return s ? s.g : ''; }
+function grpLink(gid, list) { if (gid === 'main') return S.role === 't' ? '#/me' : '#/dash'; return '#/g/' + gid; }
 function drawMenu() {
   var m = $('#menu'); if (!m) return;
-  var list = menuSecs(), h = '';
-  if (S.role === 't') h += '<a href="#/me" class="mi' + (S.route === 'me' ? ' on' : '') + '">' + I('user') + '<span>ملفي وأعمالي</span></a>';
+  var list = menuSecs(), cg = curGroup(), h = '';
+  if (S.role === 't') h += '<a href="#/me" class="' + (cg === 'me' ? 'on' : '') + '">ملفي وأعمالي</a>';
   GROUPS.forEach(function (g) {
     var it = list.filter(function (s) { return s.g === g[0]; }); if (!it.length) return;
-    h += '<div class="mg">' + g[1] + '</div>' + it.map(function (s) {
-      var badge = menuBadge(s.k);
-      return '<a href="#/' + s.k + '" class="mi' + (S.route === s.k ? ' on' : '') + (s.hide ? ' hid' : '') + '">' + I(s.i || 'grid') + '<span>' + esc(s.t) + '</span>' + (badge ? '<b class="mbg">' + badge + '</b>' : '') + '</a>';
-    }).join('');
+    var bd = sum(it.map(function (s) { return +menuBadge(s.k) || 0; }));
+    h += '<a href="' + (g[0] === 'main' && S.role !== 't' ? '#/dash' : '#/g/' + g[0]) + '" class="' + (cg === g[0] ? 'on' : '') + '" title="' + esc(g[1]) + '">' + esc(GSHORT[g[0]] || g[1]) + (bd ? '<b class="mbg">' + bd + '</b>' : '') + '</a>';
   });
-  m.innerHTML = h; toArabicDigits(m);
+  m.innerHTML = h; toArabicDigits(m); fitNav();
+  var sn = $('#secnav'); if (!sn) return;
+  var gl = list.filter(function (s) { return s.g === cg; });
+  if (S.route === 'g' || !gl.length) { sn.innerHTML = ''; sn.className = 'secnav hide'; return; }
+  sn.className = 'secnav';
+  sn.innerHTML = '<a href="#/g/' + cg + '" class="sn-all">' + I('grid') + esc((GROUPS.filter(function (g) { return g[0] === cg; })[0] || [0, ''])[1]) + '</a>' + gl.map(function (s) {
+    var badge = menuBadge(s.k);
+    return '<a href="#/' + s.k + '" class="' + (S.route === s.k ? 'on' : '') + (s.hide ? ' hid' : '') + '">' + I(s.i || 'grid') + '<span>' + esc(s.t) + '</span>' + (badge ? '<b class="mbg">' + badge + '</b>' : '') + '</a>';
+  }).join('');
+  toArabicDigits(sn);
+  var on = $('a.on', sn); if (on && on.scrollIntoView) { try { on.scrollIntoView({block:'nearest', inline:'center'}); } catch (e) {} }
+}
+function fitNav() { var t = $('.top'), m = $('#menu'); if (!t || !m) return; t.classList.remove('wrapnav'); if (m.scrollWidth > m.clientWidth + 2) t.classList.add('wrapnav'); }
+addEventListener('resize', function () { clearTimeout(fitNav._t); fitNav._t = setTimeout(fitNav, 150); });
+function groupView(gid) {
+  var g = GROUPS.filter(function (x) { return x[0] === gid; })[0]; if (!g) return '<div class="empty">' + I('info') + 'المجموعة غير موجودة.</div>';
+  var list = menuSecs().filter(function (s) { return s.g === gid; });
+  return '<div class="vh"><div class="vt">' + I('grid') + '<div><h1>' + esc(g[1]) + '</h1><p>' + list.length + ' أقسام · اختاري القسم</p></div></div></div>' +
+    '<div class="mcards">' + list.map(function (s, i) {
+      var n = s.f ? recs(s.k).filter(function (r) { return S.role !== 't' || r.vis === 'all' || r.tid === S.tid; }).length : null, bd = menuBadge(s.k);
+      return '<a class="mcard' + (s.hide ? ' hid' : '') + '" href="#/' + s.k + '" style="animation-delay:' + (i * 40) + 'ms"><span class="n">' + I(s.i || 'grid') + '</span><h3>' + esc(s.t) + '</h3><div class="st"><span>' + (n == null ? 'أداة' : n + ' سجل') + (s.vis === 'admin' ? ' · سري' : '') + '</span>' + (bd ? '<b class="mbg">' + bd + '</b>' : I('back')) + '</div></a>';
+    }).join('') + '</div>';
 }
 function menuBadge(k) {
   if (k === 'support') return allRecs().filter(function (x) { return isLate(x.due, x.st); }).length || '';
@@ -260,19 +283,17 @@ function menuBadge(k) {
 }
 function shellHTML() {
   var y = C('year'), years = {}; years[y] = 1; recs().forEach(function (r) { if (r.y) years[r.y] = 1; });
-  return '<div id="shell">' +
-    '<aside id="side"><div class="brand">' + logoHTML() + '<div><b>' + esc(C('short')) + '</b><small>' + esc(C('platform').replace(C('short'), '').trim() || 'للقيادة والإشراف التربوي') + '</small></div></div>' +
-    '<nav id="menu"></nav><div class="side-foot"><small>' + esc(C('school')) + '<br>' + esc(C('field')) + '</small></div></aside>' +
-    '<div id="main"><header id="top">' +
-      '<button class="ib only-m" data-a="menu" aria-label="القائمة">' + I('menu') + '</button>' +
-      '<div class="gsearch">' + I('search') + '<input id="gq" data-live placeholder="بحث شامل في كل الأقسام…" autocomplete="off"></div>' +
+  return '<div id="shell"><header class="top"><div class="top-in">' +
+      '<a class="brand" href="' + (S.role === 't' ? '#/me' : '#/dash') + '">' + logoHTML() + '<span>' + esc(C('short')) + '<small>' + esc(C('school')) + '</small></span></a>' +
+      '<nav class="nav" id="menu"></nav><span class="sp"></span>' +
+      '<button class="ic-btn" data-a="mode" title="الوضع الليلي/النهاري">' + I('sun') + '</button>' +
+      '<button class="who" data-a="out" title="تسجيل الخروج">' + I('user') + '<span>' + esc(S.me ? S.me.name : '') + '</span>' + I('out') + '</button>' +
+    '</div></header>' +
+    '<div class="subbar"><div class="sub-in"><div class="gsearch">' + I('search') + '<input id="gq" data-live placeholder="بحث شامل في كل الأقسام…" autocomplete="off"></div>' +
       '<div class="pf">' + I('filter') + '<select id="fy" title="العام الدراسي"><option value="">' + y + '</option>' + Object.keys(years).filter(function (k) { return k !== y; }).map(function (k) { return '<option>' + k + '</option>'; }).join('') + '<option value="all">كل الأعوام</option></select>' +
         '<select id="fs" title="الفصل"><option value="all">كل الفصول</option><option>الأول</option><option>الثاني</option></select>' +
-        '<select id="fm" title="الشهر"><option value="all">كل الأشهر</option>' + MONTHS.map(function (m, i) { return '<option value="' + pad(i + 1) + '">' + m + '</option>'; }).join('') + '</select></div>' +
-      '<span id="sync" class="sync"></span>' + (DEMO ? '<span class="demo-tag">عرض تجريبي</span>' : '') +
-      '<button class="ib" data-a="mode" title="الوضع الليلي/النهاري">' + I('moon') + '</button>' +
-      '<button class="who" data-a="out" title="تسجيل الخروج">' + I('user') + '<span>' + esc(S.me ? S.me.name : '') + '</span>' + I('out') + '</button>' +
-    '</header><section id="view"></section></div><div id="scrim" data-a="menu"></div></div>';
+        '<select id="fm" title="الشهر"><option value="all">كل الأشهر</option>' + MONTHS.map(function (m, i) { return '<option value="' + pad(i + 1) + '">' + m + '</option>'; }).join('') + '</select></div>' + (DEMO ? '<span class="demo-tag">عرض تجريبي</span>' : '') + '<span id="sync" class="sync"></span></div></div>' +
+    '<main id="main"><nav id="secnav" class="secnav hide"></nav><section id="view"></section><p class="foot">' + esc(C('platform')) + ' · ' + esc(C('school')) + '</p></main></div>';
 }
 function logoHTML(big) { var l = C('logo'); return '<span class="logo' + (big ? ' big' : '') + '">' + (l ? '<img src="' + l + '" alt="شعار المدرسة">' : emblem()) + '</span>'; }
 function renderView() {
@@ -282,6 +303,7 @@ function renderView() {
   try {
     if (k === 'me') h = VIEWS.me();
     else if (k === 'search') h = searchView();
+    else if (k === 'g') h = groupView(S.arg);
     else if (k === 'teacher') h = VIEWS.teacherFile(S.arg);
     else if (!s) h = '<div class="empty">' + I('info') + 'القسم غير موجود.</div>';
     else if (s.special && VIEWS[s.special]) h = VIEWS[s.special](s);
