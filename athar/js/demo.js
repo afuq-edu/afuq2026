@@ -14,9 +14,13 @@ function demoSeedIfEmpty() {
   }).catch(function () {});
 }
 function demoReset() {
-  toast('جارٍ إعادة البيانات…');
-  Promise.all(['rec', 'srv', 'resp', 'ack'].map(function (c) { return col(c).get().then(function (q) { return Promise.all(q.docs.map(function (d) { return d.ref.delete(); })); }); }))
-    .then(function () { return col('cfg').doc('main').set({seeded:false}); }).then(demoSeed);
+  toast('جارٍ إعادة البيانات… لا تغلقي الصفحة');
+  ['rec', 'srv', 'resp', 'ack'].reduce(function (p, c) { return p.then(function () { return col(c).get({source:'server'}).then(function (q) {
+    var ch = []; for (var i = 0; i < q.docs.length; i += 400) ch.push(q.docs.slice(i, i + 400));
+    return ch.reduce(function (pp, part) { return pp.then(function () { var bt = db.batch(); part.forEach(function (d) { bt.delete(d.ref); }); return bt.commit(); }); }, Promise.resolve());
+  }); }); }, Promise.resolve())
+    .then(function () { D.rec = {}; D.srv = {}; D.resp = {}; D.ack = {}; return col('cfg').doc('main').set({seeded:false}, {merge:true}); }).then(demoSeed)
+    .catch(function (e) { toast('تعذّرت الإعادة: ' + (e.code || e.message), 1); });
 }
 function demoSeed() {
   _sd = 7; toast('جارٍ تجهيز البيانات التجريبية…');
