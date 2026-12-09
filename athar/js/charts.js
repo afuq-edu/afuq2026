@@ -1,6 +1,6 @@
 /* منصة أثر · الرسوم البيانية (SVG/HTML بلا مكتبات). كلها تُرسم من البيانات المدخلة فقط. */
 'use strict';
-var PAL = ['#0E7C7B', '#D4A63A', '#3E8E9F', '#B5654A', '#6E8B3D', '#8A6BB0', '#C98A2B', '#4F6D8A'];
+var PAL = ['#FFB627', '#F06595', '#3BC9DB', '#9775FA', '#FF922B', '#4DABF7', '#E599F7', '#74C0FC'];
 function noData(msg) { return '<div class="nodata">' + I('info') + (msg || 'لا توجد بيانات كافية لهذا الرسم بعد.') + '</div>'; }
 /* أعمدة أفقية: items [{l, v, n, sub}] */
 function hbars(items, o) {
