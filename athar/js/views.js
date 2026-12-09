@@ -40,7 +40,7 @@ VIEWS.dash = function (s) {
   var rst = cnt(R, function (x) { return x.st; });
   var greet = new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
   var ov = avg(rings.map(function (x) { return x[1]; }).filter(function (v) { return v != null; }));
-  return heroHTML(greet + '، ' + (S.me ? S.me.name : ''), 'لوحة التحكم', C('school') + ' · ' + C('field'), fdate(td()) + ' · العام ' + C('year') + ' · الفصل ' + C('sem') + ' · إعداد وإشراف ' + C('ownerTitle') + ': ' + C('owner'), ov, 'مؤشر الإنجاز العام') +
+  return heroHTML(greet + '، ' + (S.me ? S.me.name : ''), 'لوحة التحكم', C('ownerTitle') + ' ' + C('owner') + ' · ' + C('role2'), C('school') + ' · ' + C('field') + ' · ' + fdate(td()) + ' · العام ' + C('year') + ' · الفصل ' + C('sem'), ov, 'مؤشر الإنجاز العام') +
     '<div class="kpis">' + kp.map(function (k) { return '<div class="kpi">' + I(k[2]) + '<b>' + k[1] + '</b><small>' + k[0] + '</small></div>'; }).join('') + '</div>' +
     (al.length ? '<div class="card alerts"><h3>' + I('bell') + 'تنبيهات تحتاج انتباهك</h3>' + al.map(function (a) { return '<a class="al ' + a[2] + '" href="' + a[1] + '">' + I(a[2] === 'low' ? 'alert' : 'info') + '<span>' + a[0] + '</span>' + I('back') + '</a>'; }).join('') + '</div>' : '') +
     '<div class="card"><h3>' + I('gauge') + 'مؤشرات الإنجاز <small>(من البيانات المدخلة فعليًا؛ ن = عدد السجلات)</small></h3><div class="rings">' + rings.map(function (x) { return '<div class="rg">' + ring(x[1]) + '<b>' + x[0] + '</b><small>ن=' + x[2] + '</small></div>'; }).join('') + '</div></div>' +
@@ -50,12 +50,12 @@ VIEWS.dash = function (s) {
     '<div class="g2"><div class="card"><h3>' + I('eye') + 'الزيارات الإشرافية حسب الشهر</h3>' + vcols(vByM) + '</div>' +
       '<div class="card"><h3>' + I('pen') + 'نسبة اكتمال التحضير لكل معلمة</h3>' + hbars(prT, {max:100, unit:'%', tone:1}) + '</div>' +
       '<div class="card"><h3>' + I('award') + 'متوسط النتائج حسب الصف <small>(موزون بعدد الطلبة)</small></h3>' + hbars(byG, {max:100, unit:'%', tone:1, target:C('target')}) + '</div>' +
-      '<div class="card"><h3>' + I('hand') + 'حالة التوصيات</h3>' + donut(Object.keys(rst).map(function (k) { return {l:k, v:rst[k], c:tone(k) === 'ok' ? '#2FA37A' : tone(k) === 'low' ? '#C8553D' : tone(k) === 'mid' ? '#D4A63A' : null}; }), 'توصية') + '</div></div>';
+      '<div class="card"><h3>' + I('hand') + 'حالة التوصيات</h3>' + donut(Object.keys(rst).map(function (k) { return {l:k, v:rst[k], c:tone(k) === 'ok' ? '#22B8CF' : tone(k) === 'low' ? '#FF8787' : tone(k) === 'mid' ? '#FFC53D' : null}; }), 'توصية') + '</div></div>';
 };
 function heroHTML(hi, h1, p1, p2, v, lbl) {
   var r = 66, c = 2 * Math.PI * r, off = v == null ? c : c * (1 - Math.max(0, Math.min(100, v)) / 100);
   return '<div class="hero"><div><div class="hi">' + I('sparkle') + esc(hi) + '</div><h1>' + esc(h1) + '</h1><p>' + esc(p1) + '</p>' + (p2 ? '<p class="p2">' + esc(p2) + '</p>' : '') + '</div>' +
-    (lbl ? '<div class="hring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="' + r + '"/><circle class="fg" cx="75" cy="75" r="' + r + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '"/></svg><div class="rv"><b>' + (v == null ? '—' : Math.round(v) + '٪') + '</b><small>' + esc(lbl) + '</small></div></div>' : '<div class="hemb">' + logoHTML(1) + '</div>') + '</div>';
+    (lbl ? '<div class="hring"><svg viewBox="0 0 150 150"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gold)"/><stop offset=".6" style="stop-color:var(--gold-2)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs><circle class="bg" cx="75" cy="75" r="' + r + '"/><circle class="fg" cx="75" cy="75" r="' + r + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '"/></svg><div class="rv"><b>' + (v == null ? '—' : Math.round(v) + '٪') + '</b><small>' + esc(lbl) + '</small></div></div>' : '<div class="hemb">' + logoHTML(1) + '</div>') + '</div>';
 }
 function alerts() {
   var a = [], R = allRecs(), lateR = R.filter(function (x) { return isLate(x.due, x.st); }).length;
@@ -211,7 +211,7 @@ VIEWS.compare = function (s) {
   if (typ === 'bar') ch = hbars(G, {max:100, unit:'%', tone:1, target:tgt});
   else if (typ === 'line') { var dims2 = Object.keys(cnt(rows, function (r) { return dimVal(r, 'm'); })); var mOrd = MONTHS.filter(function (m) { return dims2.indexOf(m) >= 0; }); var ser = Object.keys(cnt(rows, function (r) { return dimVal(r, dim); })).slice(0, 6).map(function (k) { var rr = rows.filter(function (r) { return dimVal(r, dim) === k; }); return {name:k, pts:mOrd.map(function (mm) { var gg = groupRes(rr.filter(function (r) { return dimVal(r, 'm') === mm; }), 'y', meas)[0]; return gg ? gg.v : null; })}; }); ch = lines(ser, mOrd) + '<p class="cap">تطور ' + ml + ' عبر الأشهر لكل ' + DIMS[dim] + '.</p>'; }
   else if (typ === 'heat') { var rl = Object.keys(cnt(rows, function (r) { return dimVal(r, dim); })).sort(), cl = LISTS.sb; ch = heat(rl, cl, function (a, b) { var gg = groupRes(rows.filter(function (r) { return dimVal(r, dim) === a && r.d.sb === b; }), 'y', meas)[0]; return gg ? {v:gg.v, n:gg.n} : null; }); }
-  else if (typ === 'gap') ch = hbars(G.map(function (x) { return {l:x.l, v:Math.max(0, tgt - x.v), n:x.n}; }).sort(by(function (x) { return x.v; }, true)), {color:'#C8553D'}) + '<p class="cap">الفجوة = المستهدف (' + tgt + '٪) − ' + ml + ' الفعلي. الصفر يعني تحقق المستهدف.</p>';
+  else if (typ === 'gap') ch = hbars(G.map(function (x) { return {l:x.l, v:Math.max(0, tgt - x.v), n:x.n}; }).sort(by(function (x) { return x.v; }, true)), {color:'#FF8787'}) + '<p class="cap">الفجوة = المستهدف (' + tgt + '٪) − ' + ml + ' الفعلي. الصفر يعني تحقق المستهدف.</p>';
   else if (typ === 'scatter') ch = scatter(rows.map(function (r) { return {x:num(r.d.avg), y:num(r.d.mast), l:recTitle(r)}; }), 'المتوسط', 'نسبة الإتقان');
   else ch = prePost(dim);
   var tbl = G.length ? '<div class="tw"><table class="tb"><thead><tr><th>' + DIMS[dim] + '</th><th>' + ml + '</th><th>عدد الطلبة (العينة)</th><th>عدد الاختبارات</th><th>مقابل المستهدف</th></tr></thead><tbody>' + G.map(function (x) { return '<tr><td>' + esc(x.l) + '</td><td>' + pc(x.v) + '</td><td>' + x.n + '</td><td>' + x.c + '</td><td>' + chip(x.v >= tgt ? 'متحقق' : 'دون المستهدف بـ ' + r1(tgt - x.v)) + '</td></tr>'; }).join('') + '<tr class="tot"><td>الإجمالي</td><td>' + pc(wavg(rows, meas)) + '</td><td>' + tot + '</td><td>' + rows.length + '</td><td></td></tr></tbody></table></div>' : '';

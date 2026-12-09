@@ -45,13 +45,13 @@ function demoSeed() {
       add('visits', d);
     });
     add('swork', {tc:t.id, date:dday(11, ri(2, 20)), g:t.gr[0], cl:'١', sb:t.sb, wt:pick(['دفاتر', 'أوراق عمل', 'واجبات']), n:ri(15, 28), corr:ri(70, 100), fb:pick(LISTS.q), pos:'انتظام التصحيح والتعزيز', err:pick(ER[t.sb])});
-    t.gr.forEach(function (g) {
-      var pre = ri(48, 66), post = pre + ri(4, 16), n = ri(22, 30), sk = SK[t.sb].slice(0, 4).map(function (k) { return k + ' = ' + ri(45, 92); }).join('\n');
-      add('diag', {tc:t.id, date:dday(9, ri(8, 20)), g:g, cl:'١', sb:t.sb, phase:'قبلي', n:n, avg:pre, mast:pre - ri(6, 14), skills:sk, err:ER[t.sb].slice(0, 3).join('\n'), plan:'مجموعات علاجية مرتين أسبوعيًا', rec:'خطة علاجية للمهارات الأقل من ٦٠٪', rpri:'عالية', rdue:dday(10, 30), rst:'منفذة'});
-      add('diag', {tc:t.id, date:dday(11, ri(20, 28)), g:g, cl:'١', sb:t.sb, phase:'بعدي', n:n, avg:post, mast:post - ri(5, 12), skills:SK[t.sb].slice(0, 4).map(function (k) { return k + ' = ' + ri(58, 95); }).join('\n'), err:pick(ER[t.sb]), impact:'تحسن ' + (post - pre) + ' نقطة'});
-      add('short', {tc:t.id, date:dday(10, ri(10, 28)), g:g, cl:pick(['١', '٢']), sb:t.sb, title:'سؤال قصير: ' + pick(SK[t.sb]), k1:ri(2, 4), k2:ri(2, 3), k3:ri(1, 2), spec:'نعم', n:ri(22, 30), avg:ri(58, 88), mast:ri(50, 82), err:ER[t.sb].slice(ri(0, 1), ri(2, 4)).join('\n')});
-      add('achieve', {tc:t.id, date:dday(12, ri(1, 7)), sem:'الأول', g:g, cl:'١', sb:t.sb, n:ri(22, 30), avg:ri(62, 90), mast:ri(55, 85), pass:ri(85, 100), err:pick(ER[t.sb])});
-    });
+    t.gr.forEach(function (g) { ['١', '٢'].forEach(function (cl) {
+      var pre = ri(44, 66), post = pre + ri(4, 16), n = ri(22, 30), sk = SK[t.sb].slice(0, 5).map(function (k) { return k + ' = ' + ri(32, 92); }).join('\n'), skp = function (a, b) { return SK[t.sb].slice(0, 5).map(function (k) { return k + ' = ' + ri(a, b); }).join('\n'); };
+      add('diag', {tc:t.id, date:dday(9, ri(8, 20)), g:g, cl:cl, sb:t.sb, phase:'قبلي', n:n, avg:pre, mast:pre - ri(6, 14), skills:sk, err:ER[t.sb].slice(0, 3).join('\n'), plan:'مجموعات علاجية مرتين أسبوعيًا', rec:'خطة علاجية للمهارات الأقل من ٦٠٪', rpri:'عالية', rdue:dday(10, 30), rst:'منفذة'});
+      add('diag', {tc:t.id, date:dday(11, ri(20, 28)), g:g, cl:cl, sb:t.sb, phase:'بعدي', n:n, avg:post, mast:post - ri(5, 12), skills:skp(50, 96), err:pick(ER[t.sb]), impact:'تحسن ' + (post - pre) + ' نقطة'});
+      if (cl === '١' || rnd() < .6) add('short', {tc:t.id, date:dday(10, ri(10, 28)), g:g, cl:cl, sb:t.sb, skills:skp(40, 95), title:'سؤال قصير: ' + pick(SK[t.sb]), k1:ri(2, 4), k2:ri(2, 3), k3:ri(1, 2), spec:'نعم', n:ri(22, 30), avg:ri(58, 88), mast:ri(50, 82), err:ER[t.sb].slice(ri(0, 1), ri(2, 4)).join('\n')});
+      add('achieve', {tc:t.id, date:dday(12, ri(1, 7)), sem:'الأول', g:g, cl:cl, sb:t.sb, skills:skp(48, 97), n:ri(22, 30), avg:ri(62, 90), mast:ri(55, 85), pass:ri(85, 100), err:pick(ER[t.sb])});
+    }); });
     add('subjplan', {tc:t.id, sb:t.sb, g:t.gr[0], sem:'الأول', units:'٤ وحدات', lessons:ri(28, 36), weeks:16, appr:'نعم'});
   });
   add('devfollow', {tc:T[4], start:dday(10, 12), area:'إدارة الصف ومراعاة الفروق الفردية', plan:'حضور حصتين لدى زميلة متمكنة، وتطبيق قواعد صفية، ومتابعة كل أسبوعين', f1:'تحسن ملحوظ في بداية الحصة', f1d:dday(10, 26), f2:'', f2d:dday(12, 14), st:'قيد المتابعة', rec:'ورشة فردية عن التعلم المتمايز', rpri:'عالية', rdue:dday(12, 18), rst:'قيد التنفيذ'});

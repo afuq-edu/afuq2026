@@ -15,7 +15,7 @@ var P = DEMO ? 'athard_' : 'athar_', DOM = DEMO ? 'athard.ofuq.team' : 'athar.of
 var ADMIN_EMAIL = ADMIN_U + '@' + DOM;
 var DEMO_PW = {fatima:'athar-demo', mona:'mona-demo', idara:'idara-demo'};
 var DEF = {platform:'منصة أثر للقيادة والإشراف التربوي', short:'منصة أثر', school:'مدرسة الشرس للتعليم الأساسي (١–٤)', field:'المجال الثاني: الرياضيات والعلوم',
-  owner:'الأستاذة فاطمة السعيدي', ownerTitle:'المعلمة الأولى', year:'2026/2027', sem:'الأول', target:80, logo:''};
+  owner:'الأستاذة فاطمة السعيدي', ownerTitle:'المعلمة الأولى', role2:'معلمة أولى مجال ثاني', year:'2026/2027', sem:'الأول', target:80, logo:''};
 
 /* ---------- أدوات ---------- */
 function $(s, r) { return (r || document).querySelector(s); }
@@ -284,9 +284,9 @@ function menuBadge(k) {
 function shellHTML() {
   var y = C('year'), years = {}; years[y] = 1; recs().forEach(function (r) { if (r.y) years[r.y] = 1; });
   return '<div id="shell"><header class="top"><div class="top-in">' +
-      '<a class="brand" href="' + (S.role === 't' ? '#/me' : '#/dash') + '">' + logoHTML() + '<span>' + esc(C('short')) + '<small>' + esc(C('school')) + '</small></span></a>' +
+      '<a class="brand" href="' + (S.role === 't' ? '#/me' : '#/dash') + '">' + logoHTML() + '<span>' + esc(C('short')) + '<small>' + esc(C('ownerTitle') + ' ' + C('owner')) + ' · ' + esc(C('role2')) + '</small></span></a>' +
       '<nav class="nav" id="menu"></nav><span class="sp"></span>' +
-      '<button class="ic-btn" data-a="mode" title="الوضع الليلي/النهاري">' + I('sun') + '</button>' +
+      '<button class="ic-btn" data-a="mode" title="ثيم المنصة">' + I('palette') + '</button>' +
       '<button class="who" data-a="out" title="تسجيل الخروج">' + I('user') + '<span>' + esc(S.me ? S.me.name : '') + '</span>' + I('out') + '</button>' +
     '</div></header>' +
     '<div class="subbar"><div class="sub-in"><div class="gsearch">' + I('search') + '<input id="gq" data-live placeholder="بحث شامل في كل الأقسام…" autocomplete="off"></div>' +
@@ -307,6 +307,7 @@ function renderView() {
     else if (k === 'teacher') h = VIEWS.teacherFile(S.arg);
     else if (!s) h = '<div class="empty">' + I('info') + 'القسم غير موجود.</div>';
     else if (s.special && VIEWS[s.special]) h = VIEWS[s.special](s);
+    else if (s.res && VIEWS.tests) h = VIEWS.tests(s);
     else h = secView(s);
   } catch (e) { console.error(e); h = '<div class="empty">' + I('alert') + 'حدث خطأ في عرض القسم: ' + esc(e.message) + '</div>'; }
   var sc = v.scrollTop; v.innerHTML = h; v.scrollTop = sc;
