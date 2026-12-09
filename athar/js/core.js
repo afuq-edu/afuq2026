@@ -92,6 +92,7 @@ function recs(k) { return Object.keys(D.rec).map(function (i) { return D.rec[i];
 function recTitle(r) {
   var s = sec(r.sec), f = fieldsOf(s), d = r.d || {};
   if (r.sec === 'teachers') return d.name || '—';
+  if (r.sec === 'myeval') return 'تقييمي · البند ' + (d.it || '');
   var t = f.filter(function (x) { return x.t === 't' && x.req && d[x.k]; })[0] || f.filter(function (x) { return (x.t === 't') && d[x.k]; })[0];
   var tc = r.tid ? tname(r.tid) : '';
   if (t) return d[t.k] + (tc && t.k !== 'name' ? ' · ' + tc : '');

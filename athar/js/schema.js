@@ -49,6 +49,7 @@ var SECTIONS = [
     ['name', 'اسم المعلمة', 't', null, 1], ['qual', 'المؤهل', 's', 'qual'], ['major', 'التخصص', 't'], ['exp', 'سنوات الخبرة', 'n'],
     ['sb', 'المادة', 'm', 'sb'], ['load', 'النصاب (حصة أسبوعيًا)', 'n'], ['gr', 'الصفوف', 'm', 'g'], ['cls', 'الشعب', 't'],
     ['students', 'عدد الطلبة', 'n'], ['phone', 'الهاتف (اختياري)', 't'], ['notes', 'ملاحظات', 'ta']]},
+  {k:'myeval', n:1.5, t:'تقييمي كمعلمة أولى', i:'crown', g:'main', special:'myeval', vis:'admin'},
   {k:'cal', n:29, t:'التقويم الإشرافي', i:'cal', g:'main', special:'cal'},
   {k:'noor', n:3, t:'متابعة منصة نور', i:'noor', g:'follow', vis:'teacher', rec:1, ev:1, f:[
     ['tc', 'المعلمة', 'tc', null, 1], ['date', 'تاريخ المتابعة', 'd', null, 1], ['act', 'تفعيل المنصة', 's', 'q'], ['prep', 'رفع التحضير', 's', 'prep'],
