@@ -104,6 +104,9 @@ function demoSeed() {
   for (i = 0; i < 9; i++) W.push(['resp', sv2 + '_d' + i, {sid:sv2, at:now - 9e8 + i * 1e6, a:{q0:ri(4, 5), q1:ri(3, 5), q2:ri(4, 5), q3:pick(['المجموعات المرنة', 'بطاقات المستويات', 'أمثلة الصف الحقيقية'])}}]);
   [['نوال البلوشية', 'التعلم باللعب في العلوم', 'الاستراتيجيات', 'عالية'], ['أمل الحارثية', 'التعلم المتمايز', 'الفروق الفردية', 'متوسطة']].forEach(function (x, j) { W.push(['resp', sv3 + '_d' + j, {sid:sv3, nm:x[0], at:now - j * 7200000, a:{q0:x[1], q1:x[2], q2:'لتحسين تفاعل الطلبة', q3:x[3], q4:'يناير'}}]); });
   [B1, B2].forEach(function (b, k) { T.slice(0, 4 - k).forEach(function (t, j) { W.push(['ack', b + '_demo' + j, {rid:b, uid:'demo' + j, tid:t, name:names[j][0], at:now - j * 5e6}]); }); });
+  /* تقييمي كمعلمة أولى: تقدم جزئي واقعي */
+  if (window.MEV) MEV.forEach(function (x, j) { var k = [8, 7, 6, 5, 7, 8, 6, 4, 5, 7, 8, 3, 8, 6][j] || 4, ck = []; for (var q = 0; q < k; q++) ck.push(q);
+    W.push(['rec', 'mev-2026-2027-' + x.n, {sec:'myeval', d:{it:x.n, ck:ck, lv:j === 0 ? 5 : 0, note:j < 3 ? 'نُفذ ووُثّق في ملف المجال، والشواهد في بنك الشواهد.' : '', plan:k < 6 ? 'استكمال المؤشرات المتبقية قبل نهاية الفصل الأول.' : ''}, tid:'', vis:'admin', st:'ok', by:S.uid, at:now, ut:now, y:'2026/2027', s:'الأول'}]); });
   W.push(['cfg', 'main', {seeded:true, year:'2026/2027', sem:'الأول', target:80}]);
   /* الكتابة على دفعات */
   var batches = [], b = db.batch(), n = 0;

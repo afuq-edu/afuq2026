@@ -41,6 +41,7 @@ VIEWS.dash = function (s) {
   var greet = new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
   var ov = avg(rings.map(function (x) { return x[1]; }).filter(function (v) { return v != null; }));
   return heroHTML(greet + '، ' + (S.me ? S.me.name : ''), 'لوحة التحكم', C('ownerTitle') + ' ' + C('owner') + ' · ' + C('role2'), C('school') + ' · ' + C('field') + ' · ' + fdate(td()) + ' · العام ' + C('year') + ' · الفصل ' + C('sem'), ov, 'مؤشر الإنجاز العام') +
+    (isAdm() && window.MEV ? mevTile() : '') +
     '<div class="kpis">' + kp.map(function (k) { return '<div class="kpi">' + I(k[2]) + '<b>' + k[1] + '</b><small>' + k[0] + '</small></div>'; }).join('') + '</div>' +
     (al.length ? '<div class="card alerts"><h3>' + I('bell') + 'تنبيهات تحتاج انتباهك</h3>' + al.map(function (a) { return '<a class="al ' + a[2] + '" href="' + a[1] + '">' + I(a[2] === 'low' ? 'alert' : 'info') + '<span>' + a[0] + '</span>' + I('back') + '</a>'; }).join('') + '</div>' : '') +
     '<div class="card"><h3>' + I('gauge') + 'مؤشرات الإنجاز <small>(من البيانات المدخلة فعليًا؛ ن = عدد السجلات)</small></h3><div class="rings">' + rings.map(function (x) { return '<div class="rg">' + ring(x[1]) + '<b>' + x[0] + '</b><small>ن=' + x[2] + '</small></div>'; }).join('') + '</div></div>' +
