@@ -10,7 +10,7 @@ function db(mode,fn){return new Promise(function(res,rej){var r=indexedDB.open('
 function cfg(){return CFG?Promise.resolve(CFG):fetch('lock.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(c){CFG=c;return c;});}
 function check(raw){return cfg().then(function(c){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){var b=b64(c.check);
   return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));}).then(function(p){return new TextDecoder().decode(p)==='afuq-lock-ok';},function(){return false;});});}
-function derive(pw){return cfg().then(function(c){return crypto.subtle.importKey('raw',new TextEncoder().encode(pw.trim()),'PBKDF2',false,['deriveBits']).then(function(base){
+function derive(pw){return cfg().then(function(c){return crypto.subtle.importKey('raw',new TextEncoder().encode(pw.trim().replace(/[\u0660-\u0669]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1584);}).replace(/[\u06F0-\u06F9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1728);})),'PBKDF2',false,['deriveBits']).then(function(base){
   return crypto.subtle.deriveBits({name:'PBKDF2',salt:b64(c.salt),iterations:c.iter,hash:'SHA-256'},base,256);});});}
 function open(){if(!('serviceWorker' in navigator)){say('هذا المتصفح لا يدعم فتح المنصة المقفلة. جرّبي Chrome أو Safari بتحديث حديث.',true);return;}
   say('جارٍ فتح المنصة…');
