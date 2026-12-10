@@ -1,0 +1,20 @@
+{
+  "name": "ميزان الحواري · الاحتياط العادل وسجل الطابور",
+  "short_name": "ميزان الحواري",
+  "description": "توزيع الاحتياط بعدل وسجل الطابور، مدرسة الحواري بن محمد الأزدي",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B2F52",
+  "theme_color": "#0B2F52",
+  "categories": ["education","productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
