@@ -18,7 +18,12 @@ function qN(n){return cnt(n,'سؤال واحد','سؤالان','أسئلة','س�
 function mN(n){return n===0.5?'نصف درجة':n%1?ar(n)+' درجة':cnt(n,'درجة واحدة','درجتان','درجات','درجة')}
 function rich(s){return esc(s).replace(/__(.+?)__/g,'<u class="ul">$1</u>')}
 function secN(k,g){if(g>=10){if(k==='qira')return 'المطالعة';if(k==='adab')return 'الأدب والنصوص: نص شعري';if(k==='nathr')return 'الأدب والنصوص: نص نثري'}return SECN[k]||''}
-function tblHTML(t){return '<div class="qtw"><table class="qtbl">'+(t.h?'<thead><tr>'+t.h.map(function(x){return '<th>'+rich(x)+'</th>'}).join('')+'</tr></thead>':'')+'<tbody>'+t.r.map(function(r){return '<tr>'+r.map(function(x,i){return (i===0&&t.rh?'<th>':'<td>')+rich(x)+(i===0&&t.rh?'</th>':'</td>')}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+/* inp: الخانة الفارغة تصير حقل كتابة، والخانة التي تبدأ بعلامة + نصٌّ ثابت يُكمله الطالب */
+function cellIn(x){return x===''||x.charAt(0)==='+'}
+function tblIn(t){return !!t&&t.r.some(function(r){return r.some(cellIn)})}
+function tblHTML(t,inp){return '<div class="qtw"><table class="qtbl'+(inp?' fillt':'')+'">'+(t.h?'<thead><tr>'+t.h.map(function(x){return '<th>'+rich(x)+'</th>'}).join('')+'</tr></thead>':'')+'<tbody>'+t.r.map(function(r){return '<tr>'+r.map(function(x,i){var hd=i===0&&t.rh,pre=x.charAt(0)==='+',c=rich(pre?x.slice(1):x);
+  if(inp&&cellIn(x))c=(pre?'<span class="pre">'+c+'</span>':'')+'<textarea class="ta cell" rows="2" aria-label="'+esc((t.h&&t.h[i])||'خانة إجابة')+'"></textarea>';
+  return (hd?'<th>':'<td>')+c+(hd?'</th>':'</td>')}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
 
 /* ——— الحالة ——— */
 var S=(function(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
@@ -26,6 +31,14 @@ S.ans=S.ans||{}; S.exams=S.exams||{}; S.pts=S.pts||0; S.badges=S.badges||[]; S.u
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* مراجعة ديسمبر ٢٠٢٦: أسئلة تغيّر موضعها أو نوعها، فتُمسح إجاباتها المحفوظة مرة واحدة (النقاط تبقى) */
 if(!S.rev2){(function(){var re=/^(5:|10:|8:1:[01]$|9:1:1$|11:5:[034]$)/,n={};Object.keys(S.ans).forEach(function(k){if(!re.test(k))n[k]=S.ans[k]});S.ans=n;S.rev2=1;save()})()}
+/* مراجعة ثانية: أُعيد إلى نحو السابع سؤال (البريّة) بعد السؤال الرابع، فتُزاح إجابات ما بعده موضعًا واحدًا */
+if(!S.rev3){(function(){for(var i=8;i>=4;i--){var k='7:3:'+i;if(S.ans[k]){S.ans['7:3:'+(i+1)]=S.ans[k];S.ans[k]=null}}S.rev3=1;save()})()}
+/* تنقية: إجابة محفوظة لسؤال لم يعد موجودًا أو تغيّر نوعه لا تُعرض ولا تُحسب */
+(function(){var n={},ch=0;Object.keys(S.ans).forEach(function(k){var a=S.ans[k],p=k.split(':'),e=G[p[0]]&&G[p[0]].exams[0],q=e&&e.parts[p[1]]&&e.parts[p[1]].qs[p[2]],ok=!!(a&&q);
+  if(ok){if(q.t==='mcq')ok=typeof a.v==='number'&&a.v>=0&&a.v<q.o.length;else if(q.t==='fill')ok=Array.isArray(a.v)&&a.v.length===(q.tx.match(/\[\[/g)||[]).length;else ok=a.v==null||typeof a.v==='string';}
+  if(ok&&typeof a.s!=='number')ok=false;
+  if(ok)n[k]=a;else ch=1});if(ch){S.ans=n;save()}})();
+S.tmp=S.tmp||{};
 
 /* ——— المظهر ——— */
 function applyUI(){var d=document.documentElement;d.dataset.theme=S.ui.theme||'ink';d.dataset.hf=S.ui.hf||'alex';d.dataset.shape=S.ui.shape||'soft';d.dataset.motion=S.ui.motion||'full';
@@ -144,18 +157,21 @@ function hasText(p){return !!(p.text||p.quran||p.poem)}
 var PUN=['،','؛',':','.','؟','!','«','»','(',')','-'];
 function qCard(g,pi,qi,q,n,mode){var id=qid(g,pi,qi),a=mode==='exam'?null:S.ans[id];
   var h='<div class="qc" id="q-'+pi+'-'+qi+'" data-pi="'+pi+'" data-qi="'+qi+'"><div class="qh"><span class="qn">'+ar(n)+'</span><div class="qt">'+(q.memo?'<span class="tag">من المحفوظ: </span>':'')+rich(q.q)+'</div><span class="qm">'+mN(q.m)+'</span></div>';
-  if(q.tbl)h+=tblHTML(q.tbl);
+  var tin=q.t==='open'&&tblIn(q.tbl);
+  if(q.tbl)h+=tblHTML(q.tbl,tin);
   if(q.t==='mcq'){var long=q.o.some(function(o){return o.length>34});h+='<div class="opts'+(long?'':' c2')+'">'+q.o.map(function(o,i){return '<button type="button" class="opt" data-o="'+i+'"><span class="b">'+LET[i]+'</span><span>'+rich(o)+'</span></button>'}).join('')+'</div><div class="fb"></div>';}
   else if(q.t==='fill'){var opts=PUN.slice();var k=0;h+='<div class="ftx">'+esc(q.tx).replace(/\[\[(.+?)\]\]/g,function(_,c){return '<select data-k="'+(k++)+'" data-c="'+c+'" aria-label="علامة ترقيم"><option value="">؟</option>'+opts.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select>'})+'</div>'+(mode==='exam'?'':'<div class="row"><button type="button" class="btn sm" data-act="fill">تحقّق</button></div>')+'<div class="fb"></div>';}
   else {
     if(q.items)h+=q.items.map(function(it,i){return '<div class="sub"><div class="sc"><span class="sl">'+LET[i]+'</span><span>'+rich(it.c)+'</span></div><textarea class="ta sm" placeholder="'+esc(it.ph||'اكتب إجابتك هنا')+'"></textarea><div class="smd"></div></div>'}).join('');
+    else if(tin)h+='<p class="tnote">اكتب في خانات الجدول (اختياري)، ثم قارن جدولك بالإجابة النموذجية.</p>';
     else h+='<textarea class="ta" placeholder="'+(q.free?'اكتب رأيك أو مقترحك هنا (اختياري)':'اكتب إجابتك هنا (اختياري)، ثم قارنها بالإجابة النموذجية')+'"></textarea>';
     h+=(mode==='exam'?'':'<div class="row"><button type="button" class="btn sm" data-act="reveal">'+(q.free?'أظهر إجابة مقترحة':q.items?'أظهر الإجابات النموذجية':'أظهر الإجابة النموذجية')+'</button></div>')+'<div class="mdl"></div>';}
   return h+'</div>';}
-function restore(card,g,pi,qi,q){var a=S.ans[qid(g,pi,qi)];if(!a)return;
+function fillTa(card,v){var vs=String(v).split('\u0001');$$('.ta',card).forEach(function(t,i){t.value=vs[i]||''})}
+function restore(card,g,pi,qi,q){var id=qid(g,pi,qi),a=S.ans[id];if(!a){if(q.t==='open'&&S.tmp[id])fillTa(card,S.tmp[id]);return}
   if(q.t==='mcq')showMcq(card,q,a.v,false);
   else if(q.t==='fill')showFill(card,q,a.v,false);
-  else {if(a.v){var vs=String(a.v).split('\u0001');$$('.ta',card).forEach(function(t,i){t.value=vs[i]||''})}showModel(card,q,a.s,false,g,pi,qi);}}
+  else {if(a.v)fillTa(card,a.v);showModel(card,q,a.s,false,g,pi,qi);}}
 function showMcq(card,q,v,anim){$$('.opt',card).forEach(function(b,i){b.disabled=true;if(i===q.a)b.classList.add('right');else if(i===v)b.classList.add('wrong')});
   var ok=v===q.a,fb=$('.fb',card);card.classList.add(ok?'ok':'bad');fb.className='fb show '+(ok?'ok':'bad');fb.textContent=ok?pick(['أحسنت! إجابة صحيحة.','إجابة موفّقة.','صحيح، بارك الله فيك.']):'الإجابة الصحيحة: ('+LET[q.a]+') '+q.o[q.a];}
 function showFill(card,q,v,anim){var sel=$$('select',card),c=0;sel.forEach(function(s,i){s.value=v[i]||'';s.disabled=true;var ok=s.value===s.dataset.c;if(ok)c++;s.classList.add(ok?'right':'wrong');if(!ok){s.title='الصحيح: '+s.dataset.c}});
@@ -172,14 +188,19 @@ function taVal(c){return $$('.ta',c).map(function(t){return t.value.trim()}).joi
 function doReveal(c,q,g,pi,qi){showModel(c,q,null,true);if(q.free)record(g,pi,qi,q,0,taVal(c),c);else bindRate(c,q,g,pi,qi)}
 function markRate(card,r){$$('.rate button',card).forEach(function(b){b.classList.toggle('on',+b.dataset.r===r)});card.classList.remove('ok','bad','part');card.classList.add(r===1?'ok':r===0?'bad':'part')}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function record(g,pi,qi,q,s,v,el){var id=qid(g,pi,qi),first=!S.ans[id];var prev=first?0:S.ans[id].s;S.ans[id]={s:(q.t==='open'||first)?s:Math.max(s,prev),v:v};save();
-  var gain=0;if(first){gain=Math.round(10*q.m*s)+2;}else if(s>prev&&q.t==='open'){gain=Math.round(10*q.m*(s-prev))}
+/* s الدرجة المعروضة، v الإجابة التي نالتها، b أعلى درجة صُرفت نقاطها (فلا تُصرف مرتين) */
+function record(g,pi,qi,q,s,v,el){var id=qid(g,pi,qi),o=S.ans[id],first=!o,best=first?0:(o.b!=null?o.b:o.s);
+  /* الاختيار والترقيم: تبقى أفضل محاولة مع إجابتها. المقالي: آخر تقييم للطالب هو المعتمد */
+  var keep=!first&&q.t!=='open'&&s<o.s;
+  S.ans[id]=keep?{s:o.s,v:o.v,b:best}:{s:s,v:v,b:Math.max(best,s)};if(S.tmp[id])S.tmp[id]=null;save();
+  var gain=0;if(first){gain=Math.round(10*q.m*s)+2;}else if(s>best&&q.t==='open'){gain=Math.round(10*q.m*(s-best))}
   if(gain)addPts(gain,el);
   if(totalAnswered()>=1)award('first');if(totalAnswered()>=10)award('ten');
   checkPart(g,pi,first);updateBar(g,pi);}
-function checkPart(g,pi,first){var s=partStat(g,pi);if(s.done===s.n&&first){var bonus=20,perfect=s.sc>=s.mx;if(perfect)bonus+=20;addPts(bonus);award('station');if(perfect)award('perfect');
+function checkPart(g,pi,first){var s=partStat(g,pi);if(s.done!==s.n)return;if(first){var bonus=20,perfect=s.sc>=s.mx;if(perfect)bonus+=20;addPts(bonus);award('station');if(perfect)award('perfect');
   setTimeout(function(){toast(perfect?'محطة كاملة بلا خطأ! +'+ar(bonus)+' نقطة':'أنهيت المحطة! +'+ar(bonus)+' نقطة')},300);
-  var gs=gradeStat(g);if(gs.done===gs.n)award('path');var nb=$('#nextBox');if(nb)nb.innerHTML=nextHTML(g,pi);}}
+  var gs=gradeStat(g);if(gs.done===gs.n)award('path');}
+  var nb=$('#nextBox');if(nb){nb.innerHTML=nextHTML(g,pi);bindNext()}}
 function updateBar(g,pi){var s=partStat(g,pi),b=$('#pbar');if(!b)return;$('.prog i',b).style.width=Math.round(s.pct*100)+'%';$('.cnt',b).textContent=pbTxt(s);}
 function pbTxt(s){return 'أجبت عن '+ar(s.done)+' من '+ar(s.n)+'، ودرجتك '+ar(s.sc)+' من '+ar(s.mx)}
 function nextHTML(g,pi){var e=exam(g),last=pi+1>=e.parts.length;var s=partStat(g,pi);
@@ -285,6 +306,7 @@ function bind(){
     var f=$('[data-act=fill]',c);if(f)f.onclick=function(){var v=$$('select',c).map(function(s){return s.value});if(v.some(function(x){return !x})){toast('اختر علامة لكل فراغ أولًا');return}var sel=$$('select',c),ok=sel.filter(function(s){return s.value===s.dataset.c}).length;showFill(c,q,v,true);record(g,pi,qi,q,ok/sel.length,v,f.parentNode)};
     var rv=$('[data-act=reveal]',c);if(rv)rv.onclick=function(){doReveal(c,q,g,pi,qi)};
     if(isP&&S.ans[qid(g,pi,qi)]&&q.t==='open')bindRate(c,q,g,pi,qi);
+    if(isP&&q.t==='open')$$('.ta',c).forEach(function(t){t.onchange=function(){var id=qid(g,pi,qi),a=S.ans[id],v=taVal(c);if(a){a.v=v}else{S.tmp[id]=v.replace(/\u0001/g,'')?v:null}save()}});
     var ta=$('.ta',c);if(ta&&isEx)ta.oninput=exProgress;});
   var sb=$('[data-act=submit]');if(sb)sb.onclick=function(){var r=exScore();var un=$$('#view .qc').filter(function(c){var q=qOf(c);return q.t==='mcq'&&EX.mcq[c.id]==null}).length;if(un&&!confirmSoft(sb,un))return;submitExam();bindExamRates()};
   if(isEx){restoreDraft();var fr=$('[data-act=fresh]');if(fr)fr.onclick=function(){if(!fr.dataset.sure){fr.dataset.sure=1;fr.textContent='متأكد؟ تُمسح إجاباتك في هذه الورقة';return}dropDraft(EX.g);route()};var tm=$('#timer'),tk=0;timerId=setInterval(function(){if(++tk%5===0)saveDraft();var left=EX.lim-(Date.now()-EX.t0)/1000;if(tm)tm.textContent=fmt(left);if(left<=0){clearInterval(timerId);toast('انتهى الوقت، سُلّمت الورقة.');submitExam();bindExamRates()}},1000);exProgress()}
@@ -293,7 +315,7 @@ function bindNext(){var r=$('[data-act=retry]');if(r)r.onclick=function(){$$('#v
   // في الإعادة: لا نسترجع الإجابات المحفوظة، والنقاط لا تتكرر
   $$('#view .qc').forEach(function(c){var q=qOf(c),pi=+c.dataset.pi,qi=+c.dataset.qi,g=CUR.g;
     $$('.opt',c).forEach(function(b){b.onclick=function(){var v=+b.dataset.o;showMcq(c,q,v,true);record(g,pi,qi,q,v===q.a?1:0,v,b)}});
-    var f=$('[data-act=fill]',c);if(f)f.onclick=function(){var v=$$('select',c).map(function(s){return s.value});var sel=$$('select',c),ok=sel.filter(function(s){return s.value===s.dataset.c}).length;showFill(c,q,v,true);record(g,pi,qi,q,ok/sel.length,v,f.parentNode)};
+    var f=$('[data-act=fill]',c);if(f)f.onclick=function(){var v=$$('select',c).map(function(s){return s.value});if(v.some(function(x){return !x})){toast('اختر علامة لكل فراغ أولًا');return}var sel=$$('select',c),ok=sel.filter(function(s){return s.value===s.dataset.c}).length;showFill(c,q,v,true);record(g,pi,qi,q,ok/sel.length,v,f.parentNode)};
     var rv=$('[data-act=reveal]',c);if(rv)rv.onclick=function(){doReveal(c,q,g,pi,qi)};});
   window.scrollTo({top:$('.play').offsetTop-70,behavior:'smooth'});toast('محاولة جديدة للتدريب')};}
 function confirmSoft(btn,un){if(btn.dataset.sure)return true;btn.dataset.sure=1;btn.textContent='بقي '+ar(un)+' سؤال اختيار بلا إجابة. اضغط مرة أخرى للتسليم';return false}

@@ -320,6 +320,10 @@ u.ul{text-decoration:underline;text-decoration-color:var(--gold);text-decoration
 .qc .sub .sc{display:flex;gap:10px;align-items:baseline;font-weight:700;margin-bottom:8px;line-height:2.1}
 .qc .sub .sl{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:14px;line-height:1}
 textarea.ta.sm{min-height:58px}
+textarea.ta.cell{min-height:44px;padding:6px 8px;border-radius:8px;font-size:14.5px;line-height:1.7;display:block}
+table.qtbl.fillt td{padding:5px;min-width:112px}
+table.qtbl.fillt .pre{display:block;font-weight:700;margin:2px 4px 5px;text-align:start}
+.tnote{font-size:13px;color:var(--ink2);margin:.5em 0 0}
 .freen{margin:10px 0 0;font-size:14px;color:var(--ink2)}
 .qc.seen{border-color:var(--gold)}
 .qtw{overflow-x:auto;margin:10px 0 2px}
