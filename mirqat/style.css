@@ -313,3 +313,25 @@ dialog::backdrop{background:rgba(10,18,30,.55);backdrop-filter:blur(3px)}
  .hero .stack{display:none}
 }
 .ibtn.ghost svg{width:18px;height:18px;vertical-align:-3px}
+
+/* ——— مراجعة المعلمين (ديسمبر ٢٠٢٦): تسطير، خانات الإعراب، جداول، مخرجات ——— */
+u.ul{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2.5px;text-underline-offset:7px}
+.qc .sub{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.qc .sub .sc{display:flex;gap:10px;align-items:baseline;font-weight:700;margin-bottom:8px;line-height:2.1}
+.qc .sub .sl{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:14px;line-height:1}
+textarea.ta.sm{min-height:58px}
+.freen{margin:10px 0 0;font-size:14px;color:var(--ink2)}
+.qc.seen{border-color:var(--gold)}
+.qtw{overflow-x:auto;margin:10px 0 2px}
+table.qtbl,table.otbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
+table.qtbl th,table.qtbl td,table.otbl th,table.otbl td{border:1px solid var(--line);padding:7px 10px;text-align:center;vertical-align:middle}
+table.qtbl th,table.otbl thead th{background:var(--bg);font-weight:800;color:var(--ink)}
+table.qtbl td{min-width:90px;height:38px}
+.model table.qtbl{margin-top:6px;white-space:normal}
+table.otbl{font-size:14px}
+table.otbl td:first-child,table.otbl tfoot td:first-child{text-align:start;font-weight:700}
+table.otbl tfoot td{background:var(--bg);font-weight:800}
+.spec .qtw{grid-column:1/-1;margin-top:8px}
+.spec .sn{grid-column:1/-1;font-size:13.5px;color:var(--ink2);margin-top:4px}
+.spec .mk{grid-row:span 2}
+.poem .bt .bn{font-size:14px;font-weight:800;color:var(--gold);min-width:1.2em;text-align:center}
