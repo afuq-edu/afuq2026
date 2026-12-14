@@ -33,6 +33,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.rev2){(function(){var re=/^(5:|10:|8:1:[01]$|9:1:1$|11:5:[034]$)/,n={};Object.keys(S.ans).forEach(function(k){if(!re.test(k))n[k]=S.ans[k]});S.ans=n;S.rev2=1;save()})()}
 /* مراجعة ثانية: أُعيد إلى نحو السابع سؤال (البريّة) بعد السؤال الرابع، فتُزاح إجابات ما بعده موضعًا واحدًا */
 if(!S.rev3){(function(){for(var i=8;i>=4;i--){var k='7:3:'+i;if(S.ans[k]){S.ans['7:3:'+(i+1)]=S.ans[k];S.ans[k]=null}}S.rev3=1;save()})()}
+/* الثاني عشر: سؤالا (الأصل الطيب) و(القدرة على التحمّل) صارا سؤالًا واحدًا عن ألفاظ العتاب، فتُزاح إجابات ما بعدهما */
+if(!S.rev4){(function(){S.ans['12:1:1']=null;for(var i=3;i<=5;i++){S.ans['12:1:'+(i-1)]=S.ans['12:1:'+i]||null}S.ans['12:1:5']=null;
+  var n={};Object.keys(S.ans).forEach(function(k){if(S.ans[k])n[k]=S.ans[k]});S.ans=n;S.rev4=1;save()})()}
 /* تنقية: إجابة محفوظة لسؤال لم يعد موجودًا أو تغيّر نوعه لا تُعرض ولا تُحسب */
 (function(){var n={},ch=0;Object.keys(S.ans).forEach(function(k){var a=S.ans[k],p=k.split(':'),e=G[p[0]]&&G[p[0]].exams[0],q=e&&e.parts[p[1]]&&e.parts[p[1]].qs[p[2]],ok=!!(a&&q);
   if(ok){if(q.t==='mcq')ok=typeof a.v==='number'&&a.v>=0&&a.v<q.o.length;else if(q.t==='fill')ok=Array.isArray(a.v)&&a.v.length===(q.tx.match(/\[\[/g)||[]).length;else ok=a.v==null||typeof a.v==='string';}
@@ -123,7 +126,7 @@ function gradePage(g,tab){var d=G[g],e=exam(g),st=gradeStat(g);
   h+= tab==='spec'?specTab(g):tab==='arch'?archTab(g):pathTab(g);
   return h+'</div>';}
 function specTab(g){var d=G[g],tot=d.spec.reduce(function(a,s){return a+s.m},0);
-  var bar='<div class="bar">'+d.spec.map(function(s,i){return '<span style="flex-grow:'+s.m+';background:var('+SCOL[i%6]+')" title="'+esc(s.t)+'">'+(s.m/tot>.07?ar(s.m):'')+'</span>'}).join('')+'</div>';
+  var bar='<div class="bar">'+d.spec.map(function(s,i){return '<span style="flex-grow:'+s.m+';background:var('+SCOL[i%6]+')" title="'+esc(s.t)+'">'+ar(s.m)+'</span>'}).join('')+'</div>';
   var leg='<div class="legend">'+d.spec.map(function(s,i){return '<span><i style="background:var('+SCOL[i%6]+')"></i>'+esc(s.t)+' ('+ar(s.m)+')</span>'}).join('')+'</div>';
   return '<div class="card"><h2 style="font-size:20px">توزيع الدرجات على أسئلة الورقة</h2>'+bar+leg+'</div>'+
   '<div class="specs">'+d.spec.map(function(s,i){
@@ -137,7 +140,7 @@ function archTab(g){var L=LIB[g]||[];if(!L.length)return '<p class="empty">لا 
   return '<p style="color:var(--ink2);margin-top:0">أوراق الامتحانات الرسمية ونماذج إجاباتها من مكتبة «زاويتي» بوزارة التعليم، تُفتح في موقع الوزارة.</p><div class="arch">'+ys.map(function(y){return '<div class="yr">العام الدراسي '+ar(y)+'</div>'+by[y].map(function(x){return '<a href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>'+esc(x.t)+'</b><small>الفصل الدراسي '+esc(x.s)+'، '+ar(x.y)+'</small></span></a>'}).join('')}).join('')+'</div>';}
 function pathTab(g){var e=exam(g),cur=-1,html='';
   e.parts.forEach(function(p,pi){var s=partStat(g,pi);if(cur<0&&s.done<s.n)cur=pi});
-  html+='<p style="color:var(--ink2);margin-top:0;text-align:center">أسئلة المسار من امتحان '+esc(ar(e.t).replace(/ · /g,'، '))+'، بعد مراجعة المعلمين وتعديلهم.</p><div class="path">';
+  html+='<p style="color:var(--ink2);margin-top:0;text-align:center">أسئلة المسار من امتحان '+esc(ar(e.t).replace(/ · /g,'، '))+'.</p><div class="path">';
   e.parts.forEach(function(p,pi){var s=partStat(g,pi),done=s.done===s.n;
     html+='<div class="station'+(done?' done':'')+(pi===cur?' cur':'')+'"><a class="dot" href="#/g/'+g+'/p/'+pi+'" aria-label="المحطة '+ar(pi+1)+'"><span>'+(done?'✓':ar(pi+1))+'</span></a><a class="sbox" href="#/g/'+g+'/p/'+pi+'"><div class="m"><span class="tag" style="color:var(--gold);font-weight:800">'+(SECI[p.k]||'')+' '+esc(secN(p.k,g))+'</span><span>'+qN(s.n)+'، '+mN(s.tot)+'</span></div><h3>'+esc(p.title)+'</h3><div class="m"><span>'+(s.done?('أجبت عن '+ar(s.done)+' من '+ar(s.n)+'، ودرجتك '+ar(s.sc)+' من '+ar(s.mx)):'لم تبدأ بعد')+'</span></div><div class="prog"><i style="width:'+Math.round(s.pct*100)+'%"></i></div></a></div>';});
   html+='</div>';
