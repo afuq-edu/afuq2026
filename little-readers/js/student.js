@@ -3,7 +3,30 @@
 var Lib = {g: null, l: 0, q: ''};
 var AVATARS = ['🦊','🐼','🦁','🐨','🐯','🐸','🦉','🐬','🦄','🐻','🐰','🐧','🐢','🦋','🐙','🦒','🐳','🐝','🦜','🐞'];
 
-function avatarOf(u) { return (ST.seen[u.uid] && ST.seen[u.uid].av) || u.av || '🙂'; }
+var LR_KIDS = ['🧒🏻','🧒🏿','🧒🏽','🧒🏾','👧🏻','👧🏽','👧🏿','👧🏾','👦🏻','👧🏼','👦🏿','🧒🏼'];
+var LR_KID_LABELS = ['Boy in a white kumma','Boy in a yellow shirt','Boy with glasses','Boy in teal','Girl with purple ribbons','Girl in a mint headscarf','Girl with glasses','Girl with a pink headband','Boy in a green kumma','Girl with a flower','Boy in a red shirt','Girl with a bun'];
+var LR_FRIENDS = 'fox panda lion koala tiger frog owl dolphin unicorn bear rabbit penguin turtle butterfly octopus giraffe whale bee parrot ladybug'.split(' ');
+function avatarKey(u) {return u && ((ST.seen[u.uid] && ST.seen[u.uid].av) || u.av) || '🙂';}
+function portrait(path, alt) {
+  return '<img class="portrait" src="art/'+path+'.webp" alt="'+esc(alt||'')+'" decoding="async" draggable="false">';
+}
+function avatarImage(key) {
+  var i = LR_KIDS.indexOf(key), j = AVATARS.indexOf(key);
+  if(i>=0) return portrait('people/'+String(i+1).padStart(2,'0'),LR_KID_LABELS[i]);
+  if(j>=0) return portrait('buddies/'+LR_FRIENDS[j], LR_FRIENDS[j]);
+  return key==='🙂' ? portrait('interface/student','Reader') : esc(key);
+}
+function avatarOf(u) {return avatarImage(avatarKey(u));}
+function roleImage(role) {
+  if(role==='teacher') return portrait('people/15','');
+  return portrait('interface/parent','');
+}
+function avatarSection(keys,title,arabic) {
+  var current=avatarKey(ST.me);
+  return '<h4 class="portrait-title">'+title+' · '+A(arabic)+'</h4><div class="avgrid">'+keys.map(function(key){
+    return '<button type="button" class="emo" aria-pressed="'+(current===key)+'" data-av="'+key+'">'+avatarImage(key)+'</button>';
+  }).join('')+'</div>';
+}
 function greet() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 function firstName(u) { return String(u.name || u.u || '').split(' ')[0]; }
 
@@ -46,9 +69,9 @@ var StudentUI = {
     var fbs = st.recs.filter(function (r) { return r.fb; }).slice(0, 4);
     return topbar() +
       '<main class="wrap student">' +
-      (c.goal ? '<div class="goal"><span class="tag"><span class="emo">🎯</span>Our goal</span><b>' + esc(c.goal) + '</b><span class="ar">' + esc(c.goalAr) + '</span></div>' : '') +
+      (c.goal ? '<div class="goal"><span class="tag"><img src="art/interface/goal.webp" alt="">Our goal</span><b>' + esc(c.goal) + '</b><span class="ar">' + esc(c.goalAr) + '</span></div>' : '') +
       '<section class="hero shero"><div class="hero-art">' + Reader.sceneOf('sky') + '</div><div class="hero-in">' +
-      '<button class="av-big emo" id="pickAv" title="Change my avatar">' + avatarOf(me) + '<i>✎</i></button>' +
+      '<button class="av-big emo" id="pickAv" aria-label="Change my avatar · تغيير صورتي" title="Change my avatar">' + avatarOf(me) + '<i>✎</i></button>' +
       '<div class="hero-tx"><p class="kicker">' + greet() + ',</p><h1>' + esc(firstName(me)) + '!</h1><p class="hero-sub">' + (st.streak ? '🔥 ' + plural(st.streak, 'day', 'days') + ' reading streak · ' : '') + 'Level: ' + lv.e + ' ' + lv.n + ' · ' + A(lv.a) + '</p>' +
       '<div class="row">' + (nextB ? '<button class="cta" data-book="' + esc(nextB.id) + '"><span class="emo">📖</span> ' + (lastRead && nextB.id === lastRead ? 'Continue' : 'Read next') + ': ' + esc(nextB.t) + '</button>' : '') + '<a class="cta ghost" href="#library">Browse the library</a></div></div></div></section>' +
       (c.notice ? '<div class="notice"><span class="emo">📣</span><div><b>' + T('Message from your teacher', 'رسالة من المعلمة') + '</b><p>' + esc(c.notice) + '</p>' + (c.noticeAr ? '<p class="ar">' + esc(c.noticeAr) + '</p>' : '') + '</div></div>' : '') +
@@ -83,10 +106,17 @@ function assignedShelf(st) {
   return '<section class="sec"><div class="sec-hd"><h2>📌 From your teacher <span class="ar">قصص اختارتها المعلمة</span></h2></div><div class="shelf">' + list.map(function (b, i) { return bookCard(b, st, i); }).join('') + '</div></section>';
 }
 function pickAvatar() {
-  modal('<h3>Choose your reading buddy <span class="ar">اختر رفيقك</span></h3><div class="avgrid">' + AVATARS.map(function (a) { return '<button class="emo" data-av="' + a + '">' + a + '</button>'; }).join('') + '</div>');
+  modal('<h3>Choose your avatar · '+ A('اختر صورتك') +'</h3>'+ avatarSection(LR_KIDS,'Young readers','القرّاء الصغار') + avatarSection(AVATARS,'Reading buddies','رفاق القراءة'));
+  var chooser = $('#dlg');
+  chooser.scrollTop = 0;
+  var selected = chooser.querySelector('[data-av][aria-pressed=true]') || chooser.querySelector('[data-av]');
+  selected.focus({preventScroll:true});
+  if(selected.getBoundingClientRect().bottom>chooser.getBoundingClientRect().bottom)selected.scrollIntoView({block:'nearest'});
+  window.onModalClose = function () { var pick=$('#pickAv'); if(pick)pick.focus({preventScroll:true}); };
   $$('[data-av]').forEach(function (b) {
     b.onclick = function () {
       var a = b.dataset.av; ST.seen[ST.me.uid] = Object.assign({}, ST.seen[ST.me.uid] || {}, {av: a}); closeModal(); Art.sfx.pop(); softRender(true);
+      setTimeout(function () { var pick = $('#pickAv'); if (pick) pick.focus({preventScroll:true}); }, 0);
       if (!ST.demo && db) db.collection(COL.seen).doc(ST.user.uid).set({av: a}, {merge: true}).catch(function () {});
     };
   });
@@ -98,7 +128,7 @@ function topbar(extraNav) {
   return '<header class="top"><div class="wrap top-in"><a class="brand" href="#/">' + Art.logo(40) + '<span><b>Little Readers</b><small>' + A('مكتبة القرّاء الصغار') + '</small></span></a>' + (extraNav || '<span class="sp"></span>') +
     '<div class="who">' + (ST.demo ? '<span class="demo-tag">DEMO</span>' : '') + (ST.role !== 'student' ? '<button class="pill" id="langB">' + (ST.lang === 'ar' ? 'EN' : 'ع') + '</button>' : '') +
     '<button class="pill" id="muteB" title="Sound">' + (Art.isMuted() ? '🔇' : '🔔') + '</button>' +
-    '<span class="me"><span class="emo av">' + (me.role === 'student' ? avatarOf(me) : me.role === 'parent' ? '👪' : '👩‍🏫') + '</span><span class="nm">' + esc(me.role === 'teacher' ? (ST.lang === 'ar' ? c.teacherAr : c.teacher) : (ST.lang === 'ar' && me.nameAr ? me.nameAr : me.name)) + '</span></span>' +
+    '<span class="me"><span class="emo av">' + (me.role === 'student' ? avatarOf(me) : roleImage(me.role)) + '</span><span class="nm">' + esc(me.role === 'teacher' ? (ST.lang === 'ar' ? c.teacherAr : c.teacher) : (ST.lang === 'ar' && me.nameAr ? me.nameAr : me.name)) + '</span></span>' +
     '<button class="pill" id="outB" title="Sign out"><span class="emo">🚪</span><span class="lbl">' + (me.role === 'student' ? 'Switch reader' : T('Sign out', 'خروج')) + '</span></button></div></div></header>';
 }
 function footer() { var c = cfg(); return '<footer class="foot"><div class="wrap"><b>Little Readers Library</b><span>' + esc(c.teacher) + ' · ' + esc(c.school) + ' · Sultanate of Oman</span><span class="ar">' + esc(c.teacherAr) + ' · ' + esc(c.schoolAr) + '</span></div></footer>'; }

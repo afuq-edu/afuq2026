@@ -78,7 +78,7 @@ var Reader = (function () {
     var body = $('#rbody'), b = cur, html;
     if (pi < 0) {
       var v = (b.v || []);
-      html = '<div class="spread turn' + (dir < 0 ? ' back' : '') + '"><div class="picpage">' + (b.img ? '<img class="pimg" src="' + esc(b.img) + '" alt="">' : sceneOf(b.p[0][0]) + figs(b.e)) + '</div>' +
+      html = '<div class="spread turn' + (dir < 0 ? ' back' : '') + '"><div class="picpage">' + (b.img ? '<img class="pimg" src="' + esc(b.img) + '" alt="">' : b.src === 'b' ? '<img class="pimg lr-cover" src="art/stories/' + esc(b.id) + '.webp" alt="">' : sceneOf(b.p[0][0]) + figs(b.e)) + '</div>' +
         '<div class="textpage cover"><div>' + lvChip(b.l) + '</div><h2>' + esc(b.t) + (b.ar ? '<span class="ar ar-line" dir="rtl">' + esc(b.ar) + '</span>' : '') + '</h2>' +
         '<div class="chips"><span>' + GN[b.g] + '</span><span>' + b.p.length + ' pages</span>' + ((b.q || []).length ? '<span>' + b.q.length + ' questions</span>' : '') + '<span>6 activities</span></div>' +
         (v.length ? '<div><p class="by"><b>Words to know</b> · tap to hear · ' + A('كلمات مهمة، اضغط لتسمعها') + '</p><div class="wordsbox">' + v.map(function (x, j) { return '<button data-line="' + (V() ? lineIdx('v', j) : -1) + '" class="wb"><span class="emo">' + esc(x[1]) + '</span>' + esc(x[0]) + '</button>'; }).join('') + '</div></div>' : '') +

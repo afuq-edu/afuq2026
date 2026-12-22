@@ -57,6 +57,7 @@ var Art = (function () {
   /* غلاف كتاب ثلاثي الأبعاد */
   function cover(b, scene) {
     var lv = LV[b.l] || LV[1];
+    if(b.src === 'b' && !b.img) scene = '<img class="story-paint" src="art/stories/'+esc(b.id)+'.webp" loading="lazy" decoding="async" alt="">';
     return '<div class="cover3d" style="--lc:var(' + lv.c + ')"><div class="c-face">' + (b.img ? '<img src="' + esc(b.img) + '" alt="">' : scene) + '<span class="c-hero emo">' + esc(b.e || '📖') + '</span><span class="c-shine"></span></div><div class="c-spine"></div><div class="c-pages"></div></div>';
   }
 
