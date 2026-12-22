@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7BE6A"/><stop offset="1" stop-color="#B9873A"/></linearGradient></defs>
+  <circle cx="100" cy="100" r="92" fill="#173F55"/>
+  <circle cx="100" cy="100" r="84" fill="none" stroke="url(#g)" stroke-width="3"/>
+  <!-- ساعة إيقاف فوق الكتاب -->
+  <circle cx="100" cy="56" r="21" fill="none" stroke="url(#g)" stroke-width="5"/>
+  <path d="M100 56V44M100 56l8 5" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M93 29h14" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+  <!-- كتاب مفتوح -->
+  <path d="M38 140c20-8 42-8 62 4c20-12 42-12 62-4v-50c-20-8-42-8-62 4c-20-12-42-12-62-4z" fill="#F7F1E3"/>
+  <path d="M100 94v50" stroke="#173F55" stroke-width="3"/>
+  <path d="M38 140c20-8 42-8 62 4c20-12 42-12 62-4" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#173F55" stroke-width="3.2" stroke-linecap="round" opacity=".55"><path d="M52 106h34M52 118h30M114 106h34M118 118h30"/></g>
+  <path d="M84 162l10 8 20-18" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
