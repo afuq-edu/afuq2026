@@ -14,6 +14,7 @@ var $app = document.getElementById('app');
 /* ---------- أدوات ---------- */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function linkify(s) { return esc(s).replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
+function safeUrl(u) { return /^https:\/\//i.test(u || '') ? esc(u) : ''; }
 function num(n) { n = Number(n) || 0; return (Math.round(n * 1000) / 1000).toLocaleString('en-US', {maximumFractionDigits: 3}); }
 function money(n) { return '<span class="amt">' + num(n) + ' <small>ر.ع</small></span>'; }
 var RTF = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat('ar', {numeric: 'auto'}) : null;
@@ -61,6 +62,7 @@ var P = {
   log: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M9 11h7M9 14h4"/>',
   send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
   x: '<path d="M18 6L6 18M6 6l12 12"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
@@ -122,7 +124,7 @@ function confirmPay(id, ok) {
 }
 function addCmd(t, b) {
   var now = Date.now();
-  return db.collection('wad_items').add({k: 'cmd', t: t, b: b || '', st: 'open', at: now, ut: now, by: 'issa', seen: false}).then(function () { toast('أُرسلت التعليمات إلى Claude'); });
+  return db.collection('wad_items').add({k: 'cmd', t: t, b: b || '', st: 'open', at: now, ut: now, by: 'issa', seen: false}).then(function () { if (TAB !== 'chat') toast('أُرسلت إلى Claude، وتجد رده في الرسائل'); });
 }
 function addPay(d) {
   var now = Date.now();
@@ -139,16 +141,16 @@ function meta(x) {
 }
 function askCard(x) {
   var opts = (x.opts || []).map(function (o, i) { return '<button class="chip" data-opt="' + i + '">' + esc(o) + '</button>'; }).join('');
-  return '<div class="card ask' + (x.pri ? ' pri' : '') + ' fade" data-id="' + esc(x.id) + '">' +
+  return '<div class="card ask' + (x.pri ? ' pri' : '') + '" data-id="' + esc(x.id) + '">' +
     '<div class="row">' + kico('ask') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div></div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
-    (x.link ? '<div class="meta" style="margin-top:6px"><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + ic('link').replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"') + ' فتح الرابط</a></div>' : '') +
+    (safeUrl(x.link) ? '<div class="meta" style="margin-top:6px"><a href="' + safeUrl(x.link) + '" target="_blank" rel="noopener">' + ic('link').replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"') + ' فتح الرابط</a></div>' : '') +
     (opts ? '<div class="chips">' + opts + '</div>' : '') +
     '<div class="reply"><textarea rows="1" placeholder="اكتب ردك…" aria-label="ردك"></textarea><button class="send" aria-label="إرسال" disabled>' + ic('send') + '</button></div>' +
     '</div>';
 }
 function claimCard(x) {
-  return '<div class="card ask fade" data-id="' + esc(x.id) + '">' +
+  return '<div class="card ask" data-id="' + esc(x.id) + '">' +
     '<div class="row">' + kico('pay') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div>' + money(x.amt) + '</div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
     '<div class="btns"><button class="btn b-ok" data-pay="1">' + ic('check') + 'وصل</button><button class="btn b-bad" data-pay="0">لم يصل</button></div>' +
@@ -157,7 +159,7 @@ function claimCard(x) {
 function rowCard(x, extra) {
   var right = x.k === 'pay' ? money(x.amt) : pill(x);
   if (x.k === 'order') { var stg = ['new', 'work', 'sent', 'done'], ix = stg.indexOf(x.st); extra = '<div class="steps' + (x.st === 'hold' ? ' hold' : '') + '">' + stg.map(function (k, i) { return '<i class="' + (i <= ix ? 'on' : '') + '"></i>'; }).join('') + '</div>' + (extra || ''); }
-  return '<div class="card tap fade" data-open="' + esc(x.id) + '"><div class="row">' + kico(x.k) +
+  return '<div class="card tap" data-open="' + esc(x.id) + '"><div class="row">' + kico(x.k) +
     '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div>' + right + '</div>' +
     (x.k === 'pay' ? '<div style="margin-top:6px">' + pill(x) + '</div>' : '') +
     (x.ans && x.k !== 'pay' ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك: ' : 'Claude: ') + '</b>' + esc(x.ans) + '</div>' : '') +
@@ -184,12 +186,12 @@ function viewHome() {
     '<button class="tile" data-go="orders"><div class="n">' + s.active + '</div><div class="l">طلبات جارية</div></button>' +
     '<button class="tile" data-go="money"><div class="n">' + num(s.pending) + '<small>ر.ع</small></div><div class="l">مبالغ منتظرة</div></button>' +
     '<button class="tile" data-go="money"><div class="n">' + num(s.month) + '<small>ر.ع</small></div><div class="l">أرباح هذا الشهر</div></button>' +
-    '</div></div>';
+    '</div><button class="ask-cl" data-act="cmd">' + ic('chat') + 'اكتب مهمة أو تعليمات لـ Claude</button></div>';
   h += pushNotice();
   h += '<h2 class="sec" id="wait">تنتظر ردك' + (w.length ? '<span class="cnt">' + w.length + '</span>' : '') + '</h2>';
   h += w.length ? w.map(function (x) { return isClaim(x) ? claimCard(x) : askCard(x); }).join('') : '<div class="card">' + empty('sparkle', 'لا شيء ينتظرك. سيصلك إشعار حين يحتاجك Claude.') + '</div>';
   var rep = ITEMS.filter(function (x) { return x.k === 'report'; })[0];
-  if (rep && Date.now() - rep.at < 36 * 3600e3) h += '<h2 class="sec">آخر تقرير</h2><div class="card tap report fade" data-open="' + esc(rep.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(rep.t) + '</div><div class="meta">' + ago(rep.at) + '</div></div></div>' + (rep.b ? '<div class="body clamp">' + esc(rep.b) + '</div>' : '') + '</div>';
+  if (rep && Date.now() - rep.at < 36 * 3600e3) h += '<h2 class="sec">آخر تقرير</h2><div class="card tap report" data-open="' + esc(rep.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(rep.t) + '</div><div class="meta">' + ago(rep.at) + '</div></div></div>' + (rep.b ? '<div class="body clamp">' + esc(rep.b) + '</div>' : '') + numsRow(rep) + '</div>';
   var cm = ITEMS.filter(function (x) { return x.k === 'cmd' && x.st === 'open'; });
   if (cm.length) h += '<h2 class="sec">تعليماتك قيد التنفيذ<span class="cnt">' + cm.length + '</span></h2>' + cm.map(function (x) { return rowCard(x); }).join('');
   var recent = ITEMS.filter(function (x) { return !(isOpenAsk(x) || isClaim(x)); }).slice(0, 8);
@@ -217,8 +219,12 @@ function viewOrders() {
 function viewMoney() {
   var s = stats(), pays = ITEMS.filter(function (x) { return x.k === 'pay'; });
   var claimed = sum(function (x) { return isClaim(x); }), wait = sum(function (x) { return x.k === 'pay' && x.st === 'wait'; }), got = s.total, tot = claimed + wait + got || 1;
+  var ms = monthStart(), pm = new Date(ms); pm.setMonth(pm.getMonth() - 1);
+  var gots = pays.filter(function (x) { return x.st === 'got'; });
+  var prev = sum(function (x) { var t = x.ansAt || x.ut || x.at; return x.k === 'pay' && x.st === 'got' && t >= pm.getTime() && t < ms; });
   var h = '<h2 class="sec" style="margin-top:4px">الأرباح</h2><div class="card"><div class="big3">' +
-    '<div><div class="n" style="color:var(--ok)">' + num(got) + '</div><div class="l">وصل (ر.ع)</div></div>' +
+    '<div><div class="n">' + num(s.month) + '</div><div class="l">هذا الشهر (ر.ع)</div></div><div><div class="n">' + num(prev) + '</div><div class="l">الشهر الماضي</div></div><div><div class="n">' + gots.length + '</div><div class="l">عدد التحويلات</div></div></div></div><div class="card"><div class="big3">' +
+    '<div><div class="n" style="color:var(--ok)">' + num(got) + '</div><div class="l">كل ما وصل (ر.ع)</div></div>' +
     '<div><div class="n" style="color:var(--gold2)">' + num(claimed) + '</div><div class="l">يحتاج تأكيدك</div></div>' +
     '<div><div class="n" style="color:var(--mute)">' + num(wait) + '</div><div class="l">منتظر</div></div></div>' +
     '<div class="moneybar"><i style="width:' + (got / tot * 100) + '%;background:var(--ok)"></i><i style="width:' + (claimed / tot * 100) + '%;background:var(--gold)"></i><i style="width:' + (wait / tot * 100) + '%;background:var(--mute);opacity:.4"></i></div>' +
@@ -245,13 +251,35 @@ function chart(pays) {
     return '<div class="c"><em>' + (w.v ? num(w.v) : '') + '</em><i style="height:' + Math.max(3, w.v / max * 80) + '%"></i><span>' + (i === weeks.length - 1 ? 'هذا' : new Date(w.s).toLocaleDateString('ar', {day: 'numeric', month: 'numeric'})) + '</span></div>';
   }).join('') + '</div>';
 }
+function logFilter() {
+  var q = FILT.log.trim(), kinds = FILT.kind || 'all';
+  return ITEMS.filter(function (x) { return (kinds === 'all' || x.k === kinds) && (!q || [x.t, x.b, x.who, x.plat, x.ans].join(' ').indexOf(q) >= 0); }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+}
+/* أرقام التقرير: nums = {محادثات: 7, روابط: 3} */
+function numsRow(x) {
+  var n = x.nums || {}, k = Object.keys(n); if (!k.length) return '';
+  return '<div class="nums">' + k.slice(0, 4).map(function (l) { return '<div><b>' + num(n[l]) + '</b><span>' + esc(l) + '</span></div>'; }).join('') + '</div>';
+}
+/* المحادثة بين عيسى وClaude: تعليماته يمينًا، ورسائل Claude وأسئلته وتقاريره يسارًا */
+function viewChat() {
+  var l = ITEMS.filter(function (x) { return ['cmd', 'note', 'report', 'ask'].indexOf(x.k) >= 0; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-150);
+  var h = '<div class="hint">يقرأ Claude رسائلك كل ساعة من 8 صباحًا إلى 9 ليلًا، ويصلك رده بإشعار. للعاجل جدًا اكتب في محادثة المشروع.</div>', last = '';
+  if (!l.length) h += empty('chat', 'اكتب أول رسالة لـ Claude: سؤال أو مهمة أو تعليمات للرد على الزبونات.');
+  l.forEach(function (x) {
+    var d = dayLabel(x.at); if (d !== last) { h += '<div class="chatday">' + d + '</div>'; last = d; }
+    var mine = x.k === 'cmd', full = mine && x.b ? x.b : x.t;
+    h += '<div class="bub ' + (mine ? 'me' : 'cl') + '" data-open="' + esc(x.id) + '">' +
+      (mine ? '' : '<small>' + (x.k === 'note' ? 'Claude' : KN[x.k]) + (x.who ? ' · <bdi>' + esc(x.who) + '</bdi>' : '') + '</small>') +
+      '<div class="bt">' + linkify(full) + '</div>' + (!mine && x.b ? '<div class="bb clamp">' + linkify(x.b) + '</div>' : '') + numsRow(x) +
+      '<div class="bm">' + clock(x.at) + (mine ? ' · ' + (x.st === 'done' ? 'نُفذت ✓✓' : x.seen ? 'قرأها Claude ✓' : 'أُرسلت') : isOpenAsk(x) ? ' · اضغط للرد' : '') + '</div></div>';
+    if (x.ans) h += '<div class="bub ' + (x.ansBy === 'issa' ? 'me' : 'cl') + '" data-open="' + esc(x.id) + '"><small>ردًا على: ' + esc(x.t.slice(0, 50)) + '</small><div class="bt">' + linkify(x.ans) + '</div><div class="bm">' + clock(x.ansAt || x.ut) + '</div></div>';
+  });
+  return h + '<div class="composer" data-id="__chat"><div class="reply"><textarea rows="1" placeholder="اكتب لـ Claude…" aria-label="رسالة إلى Claude"></textarea><button class="send" aria-label="إرسال" disabled>' + ic('send') + '</button></div></div>';
+}
+function sendCmd(v) { v = v.trim(); if (!v) return; var l = v.split('\n'); return addCmd(l[0].slice(0, 140), v.length > 140 || l.length > 1 ? v : ''); }
 function viewLog() {
   var q = FILT.log.trim(), kinds = FILT.kind || 'all';
-  var list = ITEMS.filter(function (x) {
-    if (kinds !== 'all' && x.k !== kinds) return false;
-    if (!q) return true;
-    return [x.t, x.b, x.who, x.plat, x.ans].join(' ').indexOf(q) >= 0;
-  });
+  var list = logFilter();
   var ks = [['all', 'الكل'], ['report', 'التقارير'], ['ask', 'الأسئلة'], ['cmd', 'تعليماتك'], ['note', 'رسائل Claude'], ['pay', 'الأرباح'], ['order', 'المهام']];
   var h = '<h2 class="sec" style="margin-top:4px">السجل</h2><input class="search" type="search" placeholder="ابحث باسم زبونة أو منصة أو كلمة…" value="' + esc(q) + '" data-search>' +
     '<div class="seg">' + ks.map(function (k) { return '<button class="chip' + (k[0] === kinds ? ' on' : '') + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
@@ -262,7 +290,7 @@ function logList(list, q) {
   var h = '', last = '';
   list.slice(0, 200).forEach(function (x) {
     var d = dayLabel(x.at); if (d !== last) { h += '<div class="day">' + d + '</div>'; last = d; }
-    h += x.k === 'report' ? '<div class="card tap report fade" data-open="' + esc(x.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div><div class="meta">' + clock(x.at) + '</div></div></div>' + (x.b ? '<div class="body clamp">' + esc(x.b) + '</div>' : '') + '</div>' : rowCard(x);
+    h += x.k === 'report' ? '<div class="card tap report" data-open="' + esc(x.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div><div class="meta">' + clock(x.at) + '</div></div></div>' + (x.b ? '<div class="body clamp">' + esc(x.b) + '</div>' : '') + numsRow(x) + '</div>' : rowCard(x);
   });
   return h;
 }
@@ -270,20 +298,19 @@ function logList(list, q) {
 /* ---------- العرض ---------- */
 function shell() {
   var s = stats();
-  var tabs = [['home', 'الرئيسية', 'home', s.wait], ['orders', 'المهام', 'order', 0], ['money', 'الأرباح', 'pay', s.wait && ITEMS.some(isClaim) ? ITEMS.filter(isClaim).length : 0], ['log', 'السجل', 'log', 0]];
+  var tabs = [['home', 'الرئيسية', 'home', s.wait], ['chat', 'الرسائل', 'chat', 0], ['orders', 'المهام', 'order', 0], ['money', 'الأرباح', 'pay', s.wait && ITEMS.some(isClaim) ? ITEMS.filter(isClaim).length : 0], ['log', 'السجل', 'log', 0]];
   var perm = 'Notification' in window ? Notification.permission : 'denied';
   return (navigator.onLine ? '' : '<div class="offline">لا اتصال الآن، تعرض آخر نسخة محفوظة</div>') +
     '<header class="top"><div class="mark"></div><div class="grow"><h1>الديوان</h1><div class="sub">' + new Date().toLocaleDateString('ar', {weekday: 'long', day: 'numeric', month: 'long'}) + '</div></div>' +
     '<button class="ibtn" data-act="notif" aria-label="الإشعارات">' + ic('bell') + '<span class="dot' + (perm === 'granted' && localStorage.wadSub ? '' : ' off') + '"></span></button>' +
     '<button class="ibtn" data-act="settings" aria-label="الإعدادات">' + ic('gear') + '</button></header>' +
     '<main id="main"></main>' +
-    '<button class="fab" data-act="cmd">' + ic('cmd') + 'تعليمات لـ Claude</button>' +
     '<nav class="tabs">' + tabs.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (TAB === t[0] ? 'on' : '') + '">' + ic(t[2]) + t[1] + (t[3] ? '<span class="badge">' + t[3] + '</span>' : '') + '</button>'; }).join('') + '</nav>';
 }
-var drafts = {};
+var drafts = {}, lastTab = '', chatN = 0, pendingOpen = '';
 function render() {
   if (!auth || !auth.currentUser) return;
-  if (document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-search]')) { var L = document.getElementById('logList'); if (L) { var q = FILT.log.trim(), kinds = FILT.kind || 'all'; L.innerHTML = logList(ITEMS.filter(function (x) { return (kinds === 'all' || x.k === kinds) && (!q || [x.t, x.b, x.who, x.plat, x.ans].join(' ').indexOf(q) >= 0); }), q); return; } }
+  if (document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-search]')) { var L = document.getElementById('logList'); if (L) { L.innerHTML = logList(logFilter(), FILT.log.trim()); return; } }
   // احفظ ما يكتبه عيسى قبل إعادة الرسم
   document.querySelectorAll('[data-id] textarea').forEach(function (t) { drafts[t.closest('[data-id]').dataset.id] = t.value; });
   var foc = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-id]');
@@ -292,8 +319,11 @@ function render() {
   if (!document.getElementById('main')) $app.innerHTML = shell();
   else { var tmp = el('<div>' + shell() + '</div>'); $app.querySelector('header').replaceWith(tmp.querySelector('header')); $app.querySelector('nav.tabs').replaceWith(tmp.querySelector('nav.tabs')); var off = $app.querySelector('.offline'), noff = tmp.querySelector('.offline'); if (off && !noff) off.remove(); else if (!off && noff) $app.prepend(noff); }
   var m = document.getElementById('main');
-  m.innerHTML = TAB === 'orders' ? viewOrders() : TAB === 'money' ? viewMoney() : TAB === 'log' ? viewLog() : viewHome();
-  document.querySelectorAll('[data-id] textarea').forEach(function (t) { var id = t.closest('[data-id]').dataset.id; if (drafts[id]) { t.value = drafts[id]; grow(t); } });
+  m.innerHTML = TAB === 'orders' ? viewOrders() : TAB === 'money' ? viewMoney() : TAB === 'log' ? viewLog() : TAB === 'chat' ? viewChat() : viewHome();
+  m.className = 't-' + TAB + (lastTab !== TAB ? ' fade' : '');
+  if (TAB === 'chat' && (lastTab !== 'chat' || m.querySelectorAll('.bub').length !== chatN)) sy = 1e7;
+  lastTab = TAB; chatN = m.querySelectorAll('.bub').length;
+  document.querySelectorAll('[data-id] textarea').forEach(function (t) { var id = t.closest('[data-id]').dataset.id; if (drafts[id]) t.value = drafts[id]; grow(t); });
   if (focId) { var t = document.querySelector('[data-id="' + focId + '"] textarea'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
   window.scrollTo(0, sy);
   var s = stats();
@@ -307,7 +337,7 @@ document.addEventListener('input', function (e) {
   if (e.target.matches('.reply textarea')) grow(e.target);
   if (e.target.matches('[data-search]')) {
     FILT.log = e.target.value; clearTimeout(window._sq);
-    window._sq = setTimeout(function () { var L = document.getElementById('logList'); if (!L) return; var q = FILT.log.trim(), kinds = FILT.kind || 'all'; L.innerHTML = logList(ITEMS.filter(function (x) { return (kinds === 'all' || x.k === kinds) && (!q || [x.t, x.b, x.who, x.plat, x.ans].join(' ').indexOf(q) >= 0); }), q); }, 150);
+    window._sq = setTimeout(function () { var L = document.getElementById('logList'); if (!L) return; L.innerHTML = logList(logFilter(), FILT.log.trim()); }, 150);
   }
 });
 document.addEventListener('keydown', function (e) {
@@ -329,6 +359,7 @@ document.addEventListener('click', function (e) {
   }
   if ((b = e.target.closest('.send'))) {
     var c2 = b.closest('[data-id]'), t = c2.querySelector('textarea');
+    if (c2.dataset.id === '__chat') { var cv = t.value; delete drafts.__chat; t.value = ''; grow(t); sendCmd(cv); return; }
     if (t.value.trim()) { var v = t.value; delete drafts[c2.dataset.id]; t.value = ''; b.disabled = true; answer(c2.dataset.id, v); }
     return;
   }
@@ -366,7 +397,7 @@ function openItem(id) {
     '<div class="card" style="margin-top:10px"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) +
     '<div style="margin-top:8px;display:flex;gap:8px;align-items:center">' + pill(x) + (x.amt != null && x.amt !== '' ? money(x.amt) : '') + '</div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
-    (x.link ? '<div style="margin-top:8px"><a href="' + esc(x.link) + '" target="_blank" rel="noopener">فتح الرابط</a></div>' : '') +
+    (safeUrl(x.link) ? '<div style="margin-top:8px"><a href="' + safeUrl(x.link) + '" target="_blank" rel="noopener">فتح الرابط</a></div>' : '') +
     (x.ans ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك' : 'Claude') + ' (' + ago(x.ansAt) + '): </b>' + esc(x.ans) + '</div>' : '') +
     '</div>';
   if (x.k === 'order') {
@@ -389,6 +420,7 @@ function openItem(id) {
     });
   });
 }
+function tryOpen() { if (pendingOpen && find(pendingOpen)) { var id = pendingOpen; pendingOpen = ''; openItem(id); } }
 function cmdSheet() {
   var sugg = ['أرسل لي ملخص اليوم', 'ذكّر الزبونات اللاتي لم يحوّلن', 'لا ترد على أحد الليلة', 'راجع الرسائل غير المقروءة الآن'];
   sheet('<h3>' + kico('cmd') + '<span style="flex:1">تعليمات لـ Claude</span>' + X + '</h3>' +
@@ -399,7 +431,7 @@ function cmdSheet() {
     var t = sh.querySelector('#cmdT'); setTimeout(function () { t.focus(); }, 300);
     sh.addEventListener('click', function (e) {
       var s = e.target.closest('[data-sg]'); if (s) { t.value = s.textContent; t.focus(); return; }
-      if (e.target.closest('#cmdGo')) { var v = t.value.trim(); if (!v) { t.focus(); return; } var lines = v.split('\n'); addCmd(lines[0].slice(0, 140), v.length > 140 || lines.length > 1 ? v : ''); close(); }
+      if (e.target.closest('#cmdGo')) { var v = t.value.trim(); if (!v) { t.focus(); return; } sendCmd(v); close(); }
     });
   });
 }
@@ -434,9 +466,16 @@ function settingsSheet() {
       if (s === 'test') { testLocal(); }
       if (s === 'install') { doInstall(); close(); }
       if (s === 'theme') { setTheme(dark ? 'light' : 'dark'); close(); }
-      if (s === 'out') { if (confirm('تسجيل الخروج من هذا الهاتف؟')) { close(); auth.signOut(); } }
+      if (s === 'out') { if (confirm('تسجيل الخروج من هذا الهاتف؟')) { close(); logout(); } }
     });
   });
+}
+function logout() {
+  var id = localStorage.wadSub, sw = navigator.serviceWorker;
+  Promise.resolve(id && db.collection('wad_subs').doc(id).delete()).catch(function () {}).then(function () {
+    return sw && sw.ready.then(function (r) { return r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); });
+  }).catch(function () {}).then(function () { localStorage.removeItem('wadSub'); if (unsub) { unsub(); unsub = null; } return auth.signOut(); })
+    .then(function () { return db.terminate(); }).then(function () { return db.clearPersistence(); }).catch(function () {}).then(function () { location.reload(); });
 }
 function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.wadTheme = t; document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0C1F2B' : '#173F55'; }
 
@@ -509,7 +548,7 @@ function listen() {
     notifyNew(snap.docChanges());
     ITEMS = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
     ITEMS.sort(function (a, b) { return (b.ut || b.at || 0) - (a.ut || a.at || 0); });
-    READY = true; seenIds = true; render();
+    READY = true; seenIds = true; render(); tryOpen();
   }, function (e) {
     console.warn(e); READY = true; render();
     if (String(e.code).indexOf('permission') >= 0) toast('لا صلاحية لقراءة البيانات بعد (القواعد لم تُنشر)', 6000);
@@ -527,11 +566,11 @@ function boot() {
     if (!u) { if (unsub) { unsub(); unsub = null; } ITEMS = []; READY = false; viewLogin(); return; }
     $app.innerHTML = ''; render(); listen();
     if ('Notification' in window && Notification.permission === 'granted') enablePush(false);
-    var m = location.hash.match(/^#\/item\/(.+)/); if (m) setTimeout(function () { openItem(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }, 900);
+    var m = location.hash.match(/^#\/item\/(.+)/); if (m) { pendingOpen = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname + location.search); tryOpen(); }
   });
   window.addEventListener('online', render); window.addEventListener('offline', render);
   setInterval(function () { if (document.visibilityState === 'visible' && !document.querySelector('.sheet') && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); }, 60000);
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.open) { openItem(e.data.open); } });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.open) { pendingOpen = e.data.open; tryOpen(); } });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 window.DIWAN = {items: function () { return ITEMS; }};
