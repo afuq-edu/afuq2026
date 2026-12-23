@@ -13,13 +13,14 @@
 <meta property="og:url" content="https://afuq-edu.github.io/afuq2026/qada-ghasaq/"><meta property="og:image" content="https://afuq-edu.github.io/afuq2026/qada-ghasaq/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://afuq-edu.github.io/afuq2026/qada-ghasaq/og.jpg">
+<link rel="preload" as="image" href="img/school.jpg" media="(min-width:641px)"><link rel="preload" as="image" href="img/school-m.jpg" media="(max-width:640px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#1C1F3F; --night2:#2A2D57; --honey:#E2AE52; --honey2:#F3D08D; --rose:#C8737C;
-  --cream:#FBF7F0; --paper:#FFFFFF; --ink:#1E2140; --ink2:#5A5D78; --muted:#9496AC; --line:#EDE6DA;
+  --cream:#FBF7F0; --paper:#FFFFFF; --ink:#1E2140; --ink2:#5A5D78; --muted:#7C7F98; --line:#EDE6DA;
   --d1:#4D63C9; --d2:#D9963A; --d3:#2E8C7A; --d4:#C8737C;
 }
 *{box-sizing:border-box}
@@ -57,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hero h1{font-size:clamp(2.6rem,6vw,4.6rem);margin:18px 0 4px;letter-spacing:0}
 .hero h1 em{font-style:normal;color:var(--honey)}
 .hero .sub{font-size:1.15rem;color:rgba(255,255,255,.88)}
-.hero .lat{font-size:1.35rem;color:var(--honey2);opacity:.9}
+.hero .lat{display:block;text-align:right;font-size:1.35rem;color:var(--honey2);opacity:.9}
 .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .hero .meta span{display:inline-flex;gap:7px;align-items:center;padding:8px 15px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.86rem;font-weight:600}
 .cta{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
@@ -66,13 +67,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .btn.o{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.06)}
 
 /* polaroids */
-.stack{position:relative;height:330px}
-.pol{position:absolute;background:#fff;padding:10px 10px 38px;border-radius:6px;box-shadow:0 30px 50px -20px rgba(0,0,0,.6);width:230px;transition:transform .5s}
-.pol img{display:block;width:100%;height:190px;object-fit:cover;border-radius:3px}
+.stack{position:relative;height:330px;align-self:end;margin-bottom:-40px}
+.pol{position:absolute;background:#fff;padding:8px 8px 32px;border-radius:6px;box-shadow:0 30px 50px -20px rgba(0,0,0,.6);width:190px;transition:transform .5s}
+.pol img{display:block;width:100%;height:150px;object-fit:cover;border-radius:3px}
 .pol p{position:absolute;bottom:8px;right:0;left:0;margin:0;text-align:center;color:#3a3a50;font-size:.8rem;font-weight:600}
-.p1{left:110px;top:0;transform:rotate(-7deg)}
-.p2{left:0;top:70px;transform:rotate(5deg)}
-.p3{left:200px;top:110px;transform:rotate(9deg)}
+.p1{left:150px;top:120px;transform:rotate(-6deg)}
+.p2{left:10px;top:150px;transform:rotate(5deg)}
+.p3{display:none}
 .stack:hover .p1{transform:rotate(-10deg) translateY(-8px)}
 .stack:hover .p3{transform:rotate(12deg) translateX(10px)}
 
@@ -115,7 +116,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .dm .im::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,31,63,.75),transparent 60%)}
 .dm .num{position:absolute;z-index:2;top:14px;right:14px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.92);color:var(--c);display:grid;place-items:center;font-weight:700;font-size:1.05rem}
 .dm .im h3{position:absolute;z-index:2;bottom:14px;right:18px;left:18px;color:#fff;font-size:1.1rem;font-weight:700}
-.dm ul{list-style:none;margin:0;padding:10px 18px 16px;flex:1}
+.dm ul{list-style:none;margin:0;padding:10px 18px 6px;flex:1}
+.dm .ft{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid #F3EEE5;background:#FDFBF7}
+.dm .ft small{color:var(--muted);font-size:.76rem}
+.dm .ft button{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--c);padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,#fff)}
 .dm li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F3EEE5;font-size:.9rem;color:var(--ink2)}
 .dm li:last-child{border:0}
 .dm li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);opacity:.7;flex:none}
@@ -135,6 +139,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .line{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative}
 .line::before{content:"";position:absolute;top:44px;right:8%;left:8%;height:2px;background:linear-gradient(90deg,var(--honey),rgba(226,174,82,.2))}
 .stg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);border-radius:26px;padding:22px;position:relative}
+.stg .chip{position:absolute;top:24px;left:22px;font-size:.72rem;font-weight:600;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.18)}
+.stg.fin .chip{background:rgba(226,174,82,.18);color:var(--honey2);border-color:rgba(226,174,82,.4)}
+.comb{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23F3D08D' stroke-width='1.4'/%3E%3C/svg%3E")}
 .stg .n{width:56px;height:56px;border-radius:50%;margin:-2px 0 14px;display:grid;place-items:center;font-weight:700;font-size:1.2rem;background:var(--night);border:2px solid var(--honey);color:var(--honey);box-shadow:0 0 0 6px rgba(28,31,63,.8)}
 .stg.fin .n{background:var(--honey);color:var(--night)}
 .stg h3{font-size:1.25rem;font-weight:700}
@@ -154,7 +161,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .pr b{font-size:1.05rem}
 .pr p{margin:2px 0 0;color:var(--ink2);font-size:.9rem}
 .pr .btn{background:var(--night);color:#fff;margin-inline-start:auto}
-footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 0 120px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:46px 0 120px}
+footer .fm{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;margin-bottom:6px}
+footer .fm i{width:34px;height:1px;background:var(--honey)}
 
 .tabbar{display:none}
 
@@ -187,6 +196,90 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 0 120p
   .tabbar a.on{color:var(--honey2)}
   .tabbar .plus{width:52px;height:52px;border-radius:18px;background:var(--honey);color:var(--night);display:grid;place-items:center;margin-top:-26px;box-shadow:0 10px 20px -6px rgba(226,174,82,.8)}
 }
+
+[data-rv]{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+[data-rv].in{opacity:1;transform:none}
+.hero h1,.hero .badge,.hero .sub,.hero .lat,.hero .meta,.hero .cta{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+.hero .badge{animation-delay:.05s}.hero h1{animation-delay:.15s}.hero .sub{animation-delay:.3s}.hero .lat{animation-delay:.38s}.hero .meta{animation-delay:.48s}.hero .cta{animation-delay:.58s}
+.pol{animation:drop 1s cubic-bezier(.2,.7,.2,1) both}.p1{animation-delay:.5s}.p2{animation-delay:.7s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes drop{from{opacity:0;translate:0 -30px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* domains 2x2 horizontal */
+.doms{grid-template-columns:repeat(2,1fr)!important}
+.dm{display:grid!important;grid-template-columns:42% 1fr;grid-template-rows:1fr auto}
+.dm .im{height:auto!important;grid-row:1/3;min-height:240px}
+.dm ul{grid-column:2}
+.dm .ft{grid-column:2}
+.q.dark{display:flex;flex-direction:column;justify-content:center}
+.q .wm{position:absolute;left:-30px;bottom:-30px;width:180px;height:180px;opacity:.08;color:var(--honey)}
+.q.light .wm{color:var(--rose);opacity:.07}
+.thumbs div svg{width:20px;height:20px}
+@media (max-width:640px){.doms{grid-template-columns:1fr!important}.dm{grid-template-columns:1fr;grid-template-rows:auto}.dm .im{grid-row:auto;min-height:170px}.dm ul,.dm .ft{grid-column:auto}}
+
+.dm li div{display:flex;flex-direction:column;line-height:1.45}
+.dm li div b{font-weight:600;color:var(--ink);font-size:.9rem}
+.dm li div small{color:var(--muted);font-size:.76rem}
+.dm li{padding:10px 0}
+/* theme picker */
+.tp{position:absolute;top:58px;left:0;background:#fff;border-radius:18px;padding:14px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);display:none;min-width:220px;color:var(--ink);z-index:60}
+.tp.open{display:block;animation:up .3s both}
+.tp b{display:block;font-size:.85rem;margin-bottom:10px}
+.tp button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;font-size:.86rem;font-weight:600}
+.tp button:hover,.tp button.on{background:#F5F1EA}
+.tp i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.nav .wrap{position:relative}
+html[data-th=zumurrud]{--night:#0F3B36;--night2:#16564E;--honey:#D9B45A;--honey2:#EFD592;--rose:#B86B5A;--cream:#F7F5EE}
+html[data-th=unnab]{--night:#3B1424;--night2:#5A2236;--honey:#E7B65E;--honey2:#F4D59A;--rose:#B5525F;--cream:#FBF5F1}
+html[data-th=zumurrud] .hero .tint{background:linear-gradient(270deg,rgba(15,59,54,.96) 0%,rgba(15,59,54,.86) 38%,rgba(15,59,54,.35) 70%,rgba(15,59,54,.15) 100%),linear-gradient(0deg,rgba(15,59,54,.85),transparent 40%)}
+html[data-th=unnab] .hero .tint{background:linear-gradient(270deg,rgba(59,20,36,.96) 0%,rgba(59,20,36,.86) 38%,rgba(59,20,36,.35) 70%,rgba(59,20,36,.15) 100%),linear-gradient(0deg,rgba(59,20,36,.85),transparent 40%)}
+html[data-th=zumurrud] .bee .bg::after{background:linear-gradient(180deg,rgba(15,59,54,.93),rgba(15,59,54,.84) 50%,rgba(15,59,54,.96))}
+html[data-th=unnab] .bee .bg::after{background:linear-gradient(180deg,rgba(59,20,36,.93),rgba(59,20,36,.84) 50%,rgba(59,20,36,.96))}
+html[data-th=zumurrud] .tabbar{background:rgba(15,59,54,.95)} html[data-th=unnab] .tabbar{background:rgba(59,20,36,.95)}
+@media (max-width:640px){html[data-th=zumurrud] .hero .tint{background:linear-gradient(0deg,var(--night) 48%,rgba(15,59,54,.6) 72%,rgba(15,59,54,.25))}html[data-th=unnab] .hero .tint{background:linear-gradient(0deg,var(--night) 48%,rgba(59,20,36,.6) 72%,rgba(59,20,36,.25))}}
+
+.imod{position:fixed;inset:0;z-index:100;background:rgba(10,12,30,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.imod.open{display:flex}
+.ibox{background:#fff;color:#1E2140;border-radius:26px;padding:28px 26px 22px;max-width:380px;width:100%;position:relative;animation:pop .35s cubic-bezier(.2,.8,.2,1.2) both;text-align:center}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(10px)}}
+.ix{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:12px;background:#F3F1EC;font-size:.9rem}
+.iic{width:60px;height:60px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:var(--night);color:#fff}
+.iic svg{width:28px;height:28px}
+.ibox h3{font-size:1.2rem;margin-bottom:4px}
+.ibox p{margin:0 0 14px;color:#6B6E85;font-size:.9rem}
+.ibox ol{text-align:right;margin:0 0 18px;padding-inline-start:18px;font-size:.88rem;color:#3E4160;line-height:1.9}
+.ibox ol span{display:inline-block;background:#F3F1EC;border-radius:6px;padding:0 6px}
+.iok{width:100%;padding:12px;border-radius:14px;background:var(--night);color:#fff;font-weight:700}
+
+/* golden hairline corners */
+.q::before,.st::before,.pr::before{content:"";position:absolute;top:10px;right:10px;width:18px;height:18px;border-top:1.5px solid var(--honey);border-right:1.5px solid var(--honey);border-radius:0 6px 0 0;opacity:.7}
+.q.light::before{border-color:var(--rose)}
+.pr{position:relative}
+body{background-image:radial-gradient(rgba(28,31,63,.05) 1px,transparent 1.2px);background-size:22px 22px}
+/* arch on domain images */
+.dm .im{border-radius:0 0 0 0}
+.dm .im img{border-top-right-radius:0}
+.archd{position:absolute;z-index:2;top:12px;left:12px;width:30px;height:38px;border:1.5px solid rgba(255,255,255,.75);border-radius:15px 15px 3px 3px}
+/* bee along line */
+.line .flyer{position:absolute;top:30px;right:8%;width:30px;height:30px;z-index:3;animation:fly 9s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+@keyframes fly{0%{right:8%;transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-8deg)}50%{right:calc(92% - 30px);transform:translateY(0) rotate(0)}51%{transform:scaleX(-1)}75%{transform:scaleX(-1) translateY(-14px)}100%{right:8%;transform:scaleX(-1)}}
+@media (max-width:980px){.line .flyer{display:none}}
+.stg.fin{box-shadow:0 0 0 1px rgba(226,174,82,.35),0 20px 60px -20px rgba(226,174,82,.35)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:1px}
+
+@media (max-width:640px){
+  .hero .meta span{font-size:.8rem;padding:7px 12px}
+  .cta .btn{flex:1;justify-content:center}
+  .q{padding:28px 22px 24px}
+  .dm li div small{font-size:.74rem}
+  .bee{padding:56px 0 64px}
+  .bee .ttl{font-size:2.4rem}
+  .stg .chip{top:20px}
+  footer{padding-bottom:130px}
+}
+.btn,.install,.ib,.addev,.dm .ft button,.tabbar a{min-height:40px}
+a,button{-webkit-tap-highlight-color:transparent}
+.btn:active,.install:active,.addev:active,.dm .ft button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -199,8 +292,9 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 0 120p
       <a class="on" href="#">الرئيسية</a><a href="#d">المحاور</a><a href="#bee">Spelling Bee</a><a href="#pr">رابط الإدارة</a>
     </nav>
     <div class="sp"></div>
-    <button class="ib" aria-label="المظهر"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
-    <button class="install"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>ثبّتي التطبيق</span></button>
+    <button class="ib" aria-label="ألوان المنصة" onclick="document.getElementById('tp').classList.toggle('open')"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 000 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0022 9.8C22 5.5 17.5 2 12 2z"/></svg></button>
+    <div class="tp" id="tp"><b>ألوان المنصة</b><button data-t="" style="--a:#1C1F3F;--b:#E2AE52"><i></i>غسق ، كحلي وعسلي</button><button data-t="zumurrud" style="--a:#0F3B36;--b:#D9B45A"><i></i>زمرّد ، أخضر وذهبي</button><button data-t="unnab" style="--a:#3B1424;--b:#E7B65E"><i></i>عنّاب ، خمري وذهبي</button></div>
+    <button class="install" onclick="document.getElementById('imod').classList.add('open')"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>ثبّتي التطبيق</span></button>
   </div>
 </header>
 
@@ -208,17 +302,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 0 120p
   <div class="ph"></div><div class="tint"></div>
   <div class="wrap">
     <div>
-      <span class="badge"><i></i>مدرسة قدى ، الحلقة الأولى</span>
+      <span class="badge"><i></i><span data-greet>مرحبًا، أستاذة الريم</span> ، مدرسة قدى</span>
       <h1 class="ruqaa">ملف إنجاز <em>المعلم الأول</em></h1>
       <div class="sub">لغة إنجليزية</div>
       <div class="lat">Senior English Teacher Portfolio</div>
       <div class="meta"><span>العام الدراسي 2026 / 2027</span><span>الفصل الدراسي الأول</span></div>
       <div class="cta"><a class="btn g">تصفّحي المحاور</a><a class="btn o">الرؤية والرسالة</a></div>
-    </div>
-    <div class="stack">
-      <div class="pol p2"><img src="img/lead.jpg" alt=""><p>خطة المادة</p></div>
-      <div class="pol p1"><img src="img/growth.jpg" alt=""><p>الفعاليات</p></div>
-      <div class="pol p3"><img src="img/bee.jpg" alt="" style="filter:sepia(.5) saturate(1.4) brightness(1.15)"><p>Spelling Bee</p></div>
     </div>
   </div>
   <div class="curve"><svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120V70C240 20 480 0 720 0s480 20 720 70v50z" fill="currentColor"/></svg></div>
@@ -226,62 +315,70 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 0 120p
 
 <div class="wrap">
   <section class="stats">
-    <div class="st" style="--c:var(--d1)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div><b>4</b><small>محاور</small></div></div>
-    <div class="st" style="--c:var(--d3)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div><b>12</b><small>قسمًا</small></div></div>
-    <div class="st" style="--c:var(--d2)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div><div><b>0</b><small>شاهدًا مضافًا</small></div></div>
-    <div class="st" style="--c:var(--d4)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div><div><b>3</b><small>مراحل المبادرة</small></div></div>
+    <div data-rv class="st" style="--c:var(--d1)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div><b data-count="4">4</b><small>محاور</small></div></div>
+    <div data-rv class="st" style="--c:var(--d3)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div><b data-count="12">12</b><small>قسمًا</small></div></div>
+    <div data-rv class="st" style="--c:var(--d2)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div><div><b data-count="0">0</b><small>شاهدًا مضافًا</small></div></div>
+    <div data-rv class="st" style="--c:var(--d4)"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div><div><b data-count="3">3</b><small>مراحل المبادرة</small></div></div>
   </section>
 
   <section class="vm">
-    <div class="q dark"><span class="qm">“</span><h3>الرؤية</h3><p>بيئة تعليمية رائدة توظف التقانة بفاعلية وترسخ القيم والأخلاق؛ لإعداد متعلم متمكن ومعتز بهويته.</p></div>
-    <div class="q light"><span class="qm">“</span><h3>الرسالة</h3><p>توفير بيئة تعليمية محفزة توظف التقانة الحديثة بفاعلية، وتعزز القيم والأخلاق في نفوس الطلبة، وتنمي قدراتهم الإبداعية ومهاراتهم الحياتية، من خلال شراكة فاعلة بين المدرسة والأسرة والمجتمع؛ لإعداد جيل واعٍ ومسؤول وقادر على مواكبة متطلبات المستقبل.</p></div>
+    <div class="q dark" data-rv><svg class="wm" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="14"/></svg><span class="qm">“</span><h3>الرؤية</h3><p>بيئة تعليمية رائدة توظف التقانة بفاعلية وترسخ القيم والأخلاق؛ لإعداد متعلم متمكن ومعتز بهويته.</p></div>
+    <div class="q light" data-rv="1"><svg class="wm" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="14"/></svg><span class="qm">“</span><h3>الرسالة</h3><p>توفير بيئة تعليمية محفزة توظف التقانة الحديثة بفاعلية، وتعزز القيم والأخلاق في نفوس الطلبة، وتنمي قدراتهم الإبداعية ومهاراتهم الحياتية، من خلال شراكة فاعلة بين المدرسة والأسرة والمجتمع؛ لإعداد جيل واعٍ ومسؤول وقادر على مواكبة متطلبات المستقبل.</p></div>
   </section>
 
-  <div class="sh" id="d"><div><span class="k">محاور الملف</span><h2>أربعة محاور ، اثنا عشر قسمًا</h2></div><p>كل قسم تُضاف إليه الأعمال والشواهد والملفات، وتظهر فورًا بالشكل نفسه.</p></div>
+  <div data-rv class="sh" id="d"><div><span class="k">محاور الملف</span><h2>أربعة محاور ، اثنا عشر قسمًا</h2></div><p>كل قسم تُضاف إليه الأعمال والشواهد والملفات، وتظهر فورًا بالشكل نفسه.</p></div>
   <section class="doms">
-    <article class="dm" style="--c:var(--d1)"><div class="im"><img src="img/lead.jpg" alt=""><span class="num">١</span><h3>القيادة والإدارة والحوكمة</h3></div>
-      <ul><li>خطة المادة<span>0</span></li><li>خطة الإنماء المهني<span>0</span></li><li>بيانات المعلمات<span>0</span></li><li>الاجتماعات<span>0</span></li><li>الأساليب الإشرافية<span>0</span></li></ul></article>
-    <article class="dm" style="--c:var(--d2)"><div class="im"><img src="img/bee.jpg" alt="" style="filter:sepia(.55) saturate(1.5) brightness(1.2)"><span class="num">٢</span><h3>الإنجاز الدراسي</h3></div>
-      <ul><li>الخطط العلاجية<span>0</span></li><li>الخطط الإثرائية<span>0</span></li><li class="star">مبادرة Spelling Bee<span>3 مراحل</span></li></ul></article>
-    <article class="dm" style="--c:var(--d3)"><div class="im"><img src="img/assess.jpg" alt=""><span class="num">٣</span><h3>التدريس والتقويم</h3></div>
-      <ul><li>التقويم والاختبارات<span>0</span></li><li>تحليل النتائج<span>0</span></li></ul></article>
-    <article class="dm" style="--c:var(--d4)"><div class="im"><img src="img/growth.jpg" alt=""><span class="num">٤</span><h3>النمو الشخصي والمناخ المدرسي</h3></div>
-      <ul><li>المشاريع التعليمية<span>0</span></li><li>الفعاليات<span>0</span></li></ul></article>
+    <article data-rv class="dm" style="--c:var(--d1)"><div class="im"><img loading="lazy" decoding="async" src="img/lead.jpg" alt=""><span class="num">١</span><h3>القيادة والإدارة والحوكمة</h3></div>
+      <ul><li><div><b>خطة المادة</b><small>الخطط السنوية والفصلية وتوزيع المنهج</small></div><span>0</span></li><li><div><b>خطة الإنماء المهني</b><small>برامج ومشاغل الإنماء المهني للمعلمات</small></div><span>0</span></li><li><div><b>بيانات المعلمات</b><small>سجل المعلمات ومؤهلاتهن وأنصبتهن</small></div><span>0</span></li><li><div><b>الاجتماعات</b><small>المحاضر والقرارات ومتابعتها</small></div><span>0</span></li><li><div><b>الأساليب الإشرافية</b><small>الزيارات الصفية وتبادل الزيارات والدروس التطبيقية</small></div><span>0</span></li></ul><div class="ft"><small>آخر إضافة: لا يوجد</small><button>＋ أضيفي عملًا</button></div></article>
+    <article data-rv class="dm" style="--c:var(--d2)"><div class="im"><img loading="lazy" decoding="async" src="img/bee.jpg" alt="" style="filter:sepia(.55) saturate(1.5) brightness(1.2)"><span class="num">٢</span><h3>الإنجاز الدراسي</h3></div>
+      <ul><li><div><b>الخطط العلاجية</b><small>خطط دعم الطلبة ذوي التحصيل المنخفض</small></div><span>0</span></li><li><div><b>الخطط الإثرائية</b><small>برامج رعاية الطلبة المجيدين</small></div><span>0</span></li><li class="star"><div><b>مبادرة Spelling Bee</b><small>ثلاث مراحل بتواريخها وشواهدها</small></div><span>3 مراحل</span></li></ul><div class="ft"><small>آخر إضافة: لا يوجد</small><button>＋ أضيفي عملًا</button></div></article>
+    <article data-rv class="dm" style="--c:var(--d3)"><div class="im"><img loading="lazy" decoding="async" src="img/assess.jpg" alt=""><span class="num">٣</span><h3>التدريس والتقويم</h3></div>
+      <ul><li><div><b>التقويم والاختبارات</b><small>الاختبارات وأدوات التقويم ومراجعتها</small></div><span>0</span></li><li><div><b>تحليل النتائج</b><small>نتائج الصفوف ونسب النجاح والجودة</small></div><span>0</span></li></ul><div class="ft"><small>آخر إضافة: لا يوجد</small><button>＋ أضيفي عملًا</button></div></article>
+    <article data-rv class="dm" style="--c:var(--d4)"><div class="im"><img loading="lazy" decoding="async" src="img/growth.jpg" alt=""><span class="num">٤</span><h3>النمو الشخصي والمناخ المدرسي</h3></div>
+      <ul><li><div><b>المشاريع التعليمية</b><small>مشاريع المادة وأثرها في الطلبة</small></div><span>0</span></li><li><div><b>الفعاليات</b><small>الأنشطة والمناسبات والمسابقات</small></div><span>0</span></li></ul><div class="ft"><small>آخر إضافة: لا يوجد</small><button>＋ أضيفي عملًا</button></div></article>
   </section>
 </div>
 
 <section class="bee" id="bee">
   <div class="bg"></div>
+  <div class="comb"></div>
   <div class="wrap">
-    <div class="sh" style="margin-top:0"><div><span class="k">مبادرة الإنجاز الدراسي</span><h2><span class="lat ttl">Spelling Bee</span></h2></div><p>ثلاث مراحل منفصلة، لكل مرحلة تاريخ بدايتها ونهايتها وشواهدها الخاصة بها.</p></div>
-    <div class="line">
-      <div class="stg"><div class="n">١</div><h3>المرحلة الأولى</h3><div class="lat">First Round</div>
+    <div data-rv class="sh" style="margin-top:0"><div><span class="k">مبادرة الإنجاز الدراسي</span><h2><span class="lat ttl">Spelling Bee</span></h2></div><p>ثلاث مراحل منفصلة، لكل مرحلة تاريخ بدايتها ونهايتها وشواهدها الخاصة بها.</p></div>
+    <div class="line"><svg class="flyer" viewBox="0 0 64 64"><ellipse cx="22" cy="20" rx="12" ry="9" fill="#fff" opacity=".85" transform="rotate(-25 22 20)"/><ellipse cx="40" cy="18" rx="11" ry="8" fill="#fff" opacity=".7" transform="rotate(20 40 18)"/><ellipse cx="32" cy="38" rx="16" ry="12" fill="#E2AE52"/><path d="M24 28c-2 6-2 14 0 20M32 26v24M40 28c2 6 2 14 0 20" stroke="#1C1F3F" stroke-width="4"/><circle cx="48" cy="34" r="6" fill="#1C1F3F"/></svg>
+      <div data-rv class="stg"><span class="chip">لم تبدأ</span><div class="n">١</div><h3>المرحلة الأولى</h3><div class="lat">First Round</div>
         <div class="dt"><div>تبدأ<b>أضيفي التاريخ</b></div><div>تنتهي<b>أضيفي التاريخ</b></div></div>
         <div class="ev">شواهد المرحلة <span>لا شواهد بعد</span></div>
-        <div class="thumbs"><div>＋</div><div>＋</div><div>＋</div></div>
+        <div class="thumbs"><div>＋</div><div><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></div><div><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></div></div>
         <button class="addev">＋ إضافة شاهد</button></div>
-      <div class="stg"><div class="n">٢</div><h3>المرحلة الثانية</h3><div class="lat">Second Round</div>
+      <div data-rv class="stg"><span class="chip">لم تبدأ</span><div class="n">٢</div><h3>المرحلة الثانية</h3><div class="lat">Second Round</div>
         <div class="dt"><div>تبدأ<b>أضيفي التاريخ</b></div><div>تنتهي<b>أضيفي التاريخ</b></div></div>
         <div class="ev">شواهد المرحلة <span>لا شواهد بعد</span></div>
-        <div class="thumbs"><div>＋</div><div>＋</div><div>＋</div></div>
+        <div class="thumbs"><div>＋</div><div><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></div><div><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></div></div>
         <button class="addev">＋ إضافة شاهد</button></div>
-      <div class="stg fin"><div class="n"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div><h3>المرحلة النهائية</h3><div class="lat">The Final</div>
+      <div data-rv="2" class="stg fin"><span class="chip">التتويج</span><div class="n"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div><h3>المرحلة النهائية</h3><div class="lat">The Final</div>
         <div class="dt"><div>تبدأ<b>أضيفي التاريخ</b></div><div>تنتهي<b>أضيفي التاريخ</b></div></div>
         <div class="ev">شواهد المرحلة <span>لا شواهد بعد</span></div>
-        <div class="thumbs"><div>＋</div><div>＋</div><div>＋</div></div>
+        <div class="thumbs"><div>＋</div><div><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></div><div><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></div></div>
         <button class="addev">＋ إضافة شاهد</button></div>
     </div>
   </div>
 </section>
 
 <div class="wrap">
-  <section class="pr" id="pr">
+  <section data-rv class="pr" id="pr">
     <div class="pi"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
     <div><b>رابط الإدارة للمشاهدة</b><p>رابط خاص ترسلينه للإدارة، فتشاهد كل ما تضيفينه دون أن تستطيع التعديل.</p></div>
     <button class="btn">نسخ رابط الإدارة</button>
   </section>
-  <footer>نموذج تصميم للاختيار ، الخانات فارغة حتى تضيفي أعمالك</footer>
+  <footer><div class="fm"><i></i>مدرسة قدى ، قسم اللغة الإنجليزية<i></i></div><br>نموذج تصميم للاختيار ، الخانات فارغة حتى تضيفي أعمالك</footer>
 </div>
+
+<div class="imod" id="imod" onclick="if(event.target===this)this.classList.remove('open')"><div class="ibox">
+<button class="ix" onclick="document.getElementById('imod').classList.remove('open')" aria-label="إغلاق">✕</button>
+<div class="iic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+<h3>ثبّتي المنصة على جوالك</h3><p>تفتح كتطبيق من الشاشة الرئيسية، بلا متصفح.</p>
+<ol><li><b>آيفون:</b> افتحي الرابط في Safari، ثم زر المشاركة <span>⬆︎</span> ثم «إضافة إلى الشاشة الرئيسية».</li><li><b>أندرويد:</b> من قائمة Chrome <span>⋮</span> اختاري «تثبيت التطبيق».</li></ol>
+<button class="iok" onclick="document.getElementById('imod').classList.remove('open')">حسنًا</button></div></div>
 
 <nav class="tabbar">
   <a class="on" href="#"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>الرئيسية</a>
@@ -290,5 +387,34 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:40px 0 120p
   <a href="#bee"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/></svg>المبادرة</a>
   <a href="#pr"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>الإدارة</a>
 </nav>
-</body>
+<script>
+(function(){
+  var h=new Date().getHours();
+  var g=h<12?'صباح الخير':(h<18?'طاب يومكِ':'مساء الخير');
+  document.querySelectorAll('[data-greet]').forEach(function(e){e.textContent=g+'، أستاذة الريم'});
+  try{
+    var d=new Date();
+    var gr=d.toLocaleDateString('ar-OM-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    var hj=d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+    document.querySelectorAll('[data-today]').forEach(function(e){e.textContent=gr+' ، '+hj});
+  }catch(e){}
+  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els=document.querySelectorAll('[data-rv]');
+  if(rm||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});}
+  else{
+    var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(e,i){e.style.transitionDelay=((+e.dataset.rv||0)*90)+'ms';io.observe(e)});
+  }
+  document.querySelectorAll('[data-count]').forEach(function(e){
+    var t=+e.dataset.count; if(rm||!t){e.textContent=t;return}
+    var s=null;function st(ts){if(!s)s=ts;var p=Math.min(1,(ts-s)/1100);e.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)}
+    e.textContent=0;requestAnimationFrame(st);
+  });
+})();
+</script>
+<script>
+(function(){var k='qada-ghasaq-theme',t=localStorage.getItem(k)||'';function ap(v){if(v)document.documentElement.dataset.th=v;else delete document.documentElement.dataset.th;document.querySelectorAll('#tp button').forEach(function(b){b.classList.toggle('on',b.dataset.t===v)});var m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--night').trim()}
+ap(t);document.querySelectorAll('#tp button').forEach(function(b){b.onclick=function(){ap(b.dataset.t);localStorage.setItem(k,b.dataset.t);document.getElementById('tp').classList.remove('open')}});
+document.addEventListener('click',function(e){var tp=document.getElementById('tp');if(!e.target.closest('#tp')&&!e.target.closest('.ib'))tp.classList.remove('open')})})();
+</script></body>
 </html>
