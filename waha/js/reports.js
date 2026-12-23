@@ -88,7 +88,8 @@ function recPaper(id) {
 }
 function printPaper() { var p = $('#paper'); if (!p) return; var w = $('#printzone') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'printzone'})); w.innerHTML = '<div class="paper">' + p.innerHTML + '</div>'; setTimeout(function () { window.print(); }, 200); }
 function toPDF(el, name) {
-  if (!el || !window.html2canvas || !window.jspdf) return toast('مكتبة PDF غير محمّلة بعد', 1);
+  if (!el) return;
+  if (!window.html2canvas || !window.jspdf) { toast('جارٍ تجهيز ملف PDF…'); return needLib(['html2canvas.min.js', 'jspdf.umd.min.js']).then(function () { return toPDF(el, name); }, function () { toast('تعذّر تحميل مكتبة PDF، تحقّقي من الاتصال', 1); }); }
   toast('جارٍ إنشاء PDF…');
   var clone2 = el.cloneNode(true), box = document.createElement('div');
   box.className = 'pdf-stage'; clone2.className = 'paper'; clone2.removeAttribute('id'); box.appendChild(clone2); document.body.appendChild(box);
