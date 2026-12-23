@@ -120,7 +120,7 @@ function svImport(id) {
         });
         toast(k ? 'استُورد ' + k + ' ردًا' : 'لم تُطابق الأعمدة نصوص الأسئلة', !k);
       } catch (e) { toast('تعذّرت قراءة الملف', 1); }
-    }; rd.readAsArrayBuffer(inp.files[0]);
+    }; var f0 = inp.files[0]; needLib(XL).then(function () { rd.readAsArrayBuffer(f0); }, function () { toast('تعذّر تحميل مكتبة Excel، تحقّقي من الاتصال', 1); });
   };
   inp.click();
 }

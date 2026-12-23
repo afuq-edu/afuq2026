@@ -582,8 +582,11 @@ function xlsRows(s, rows) {
   var f = fieldsOf(s);
   return rows.map(function (r) { var o = {'العام الدراسي':r.y || ''}; f.forEach(function (x) { var v = r.d[x.k]; o[x.l] = x.t === 'pr' ? prText(v) : x.t === 'tc' ? tname(v) : x.t === 'lv' ? (LISTS.lv[(+v || 0) - 1] || '') : x.t === 'm' ? [].concat(v || []).map(function (y) { return x.o === 'tc' ? tname(y) : y; }).join('، ') : (v == null ? '' : v); }); return o; });
 }
+var LIBP = {};
+function needLib(fs) { return Promise.all([].concat(fs).map(function (f) { return LIBP[f] || (LIBP[f] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'vendor/' + f; s.onload = ok; s.onerror = function () { delete LIBP[f]; no(new Error(f)); }; document.head.appendChild(s); })); })); }
+var XL = 'xlsx.full.min.js';
 function saveXls(sheets, name) {
-  if (!window.XLSX) { toast('مكتبة Excel لم تُحمّل بعد', 1); return; }
+  if (!window.XLSX) { toast('جارٍ تجهيز ملف Excel…'); needLib(XL).then(function () { saveXls(sheets, name); }, function () { toast('تعذّر تحميل مكتبة Excel، تحقّقي من الاتصال', 1); }); return; }
   var wb = XLSX.utils.book_new();
   sheets.forEach(function (sh) { var ws = XLSX.utils.json_to_sheet(sh.rows.length ? sh.rows : [{'—':'لا توجد بيانات'}]); ws['!views'] = [{RTL:true}]; XLSX.utils.book_append_sheet(wb, ws, String(sh.name).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 30)); });
   wb.Workbook = {Views:[{RTL:true}]}; XLSX.writeFile(wb, name + '.xlsx');
@@ -613,7 +616,7 @@ function importXls(k) {
         toast(n ? 'استُورد ' + n + ' سجلًا' : 'لم تُطابق عناوين الأعمدة أسماء الحقول', !n);
       } catch (e) { toast('تعذّرت قراءة الملف: ' + e.message, 1); }
     };
-    rd.readAsArrayBuffer(file);
+    needLib(XL).then(function () { rd.readAsArrayBuffer(file); }, function () { toast('تعذّر تحميل مكتبة Excel، تحقّقي من الاتصال', 1); });
   };
   inp.click();
 }
