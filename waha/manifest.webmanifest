@@ -1,0 +1,17 @@
+{
+  "name": "منصة أعمال المعلم الأول · مدرسة واحة العلم",
+  "short_name": "أعمال المعلم الأول",
+  "description": "إدارة وتوثيق أعمال المعلم الأول في المجال الثاني: الرياضيات والعلوم",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F5EC",
+  "theme_color": "#5B6B2A",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
