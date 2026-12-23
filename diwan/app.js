@@ -16,7 +16,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function linkify(s) { return esc(s).replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
 function safeUrl(u) { return /^https:\/\//i.test(u || '') ? esc(u) : ''; }
 function num(n) { n = Number(n) || 0; return (Math.round(n * 1000) / 1000).toLocaleString('en-US', {maximumFractionDigits: 3}); }
-function money(n) { return '<span class="amt">' + num(n) + ' <small>ر.ع</small></span>'; }
+function money(n) { if (n == null || n === '') return '<span class="amt none">لم يُحدد</span>'; return '<span class="amt">' + num(n) + ' <small>ر.ع</small></span>'; }
 var RTF = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat('ar', {numeric: 'auto'}) : null;
 function ago(t) {
   if (!t) return '';
@@ -77,7 +77,7 @@ function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- التسميات ---------- */
 var KN = {ask: 'سؤال', order: 'طلب', pay: 'مبلغ', report: 'تقرير', note: 'رسالة', cmd: 'تعليماتك'};
 var ST = {
-  order: {new: 'جديد', work: 'قيد العمل', sent: 'أُرسل للزبونة', done: 'منتهٍ', hold: 'متوقف'},
+  order: {new: 'جديد', work: 'قيد العمل', sent: 'أُرسل للزبونة', done: 'منتهٍ', hold: 'مؤجل'},
   pay: {wait: 'منتظر', claimed: 'تقول إنها حوّلت', got: 'وصل', no: 'لم يصل'},
   ask: {open: 'ينتظر ردك', answered: 'رددتَ', closed: 'أُغلق', done: 'أُغلق'},
   cmd: {open: 'لم تُنفذ بعد', done: 'نُفذت'},
@@ -205,7 +205,7 @@ function tlItem(x) {
 }
 function viewOrders() {
   var all = ITEMS.filter(function (x) { return x.k === 'order'; });
-  var groups = [['active', 'الجارية', function (x) { return ['new', 'work', 'sent'].indexOf(x.st) >= 0; }], ['new', 'جديدة'], ['work', 'قيد العمل'], ['sent', 'أُرسلت'], ['done', 'منتهية'], ['hold', 'متوقفة'], ['all', 'الكل', function () { return true; }]];
+  var groups = [['active', 'الجارية', function (x) { return ['new', 'work', 'sent'].indexOf(x.st) >= 0; }], ['new', 'جديدة'], ['work', 'قيد العمل'], ['sent', 'أُرسلت'], ['done', 'منتهية'], ['hold', 'مؤجلة'], ['all', 'الكل', function () { return true; }]];
   var f = FILT.order, cur = groups.filter(function (g) { return g[0] === f; })[0] || groups[0];
   var fn = cur[2] || function (x) { return x.st === cur[0]; };
   var h = '<h2 class="sec" style="margin-top:4px">الطلبات والمهام</h2><div class="seg">' + groups.map(function (g) {
@@ -263,7 +263,7 @@ function numsRow(x) {
 /* المحادثة بين عيسى وClaude: تعليماته يمينًا، ورسائل Claude وأسئلته وتقاريره يسارًا */
 function viewChat() {
   var l = ITEMS.filter(function (x) { return ['cmd', 'note', 'report', 'ask'].indexOf(x.k) >= 0; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-150);
-  var h = '<div class="hint">يقرأ Claude رسائلك كل ساعة من 8 صباحًا إلى 9 ليلًا، ويصلك رده بإشعار. للعاجل جدًا اكتب في محادثة المشروع.</div>', last = '';
+  var h = '<div class="hint">يفحص Claude رسائلك كل دقيقتين تقريبًا ما دام الماك شغالًا، ويصلك رده بإشعار.</div>', last = '';
   if (!l.length) h += empty('chat', 'اكتب أول رسالة لـ Claude: سؤال أو مهمة أو تعليمات للرد على الزبونات.');
   l.forEach(function (x) {
     var d = dayLabel(x.at); if (d !== last) { h += '<div class="chatday">' + d + '</div>'; last = d; }
@@ -424,7 +424,7 @@ function tryOpen() { if (pendingOpen && find(pendingOpen)) { var id = pendingOpe
 function cmdSheet() {
   var sugg = ['أرسل لي ملخص اليوم', 'ذكّر الزبونات اللاتي لم يحوّلن', 'لا ترد على أحد الليلة', 'راجع الرسائل غير المقروءة الآن'];
   sheet('<h3>' + kico('cmd') + '<span style="flex:1">تعليمات لـ Claude</span>' + X + '</h3>' +
-    '<div class="meta" style="color:var(--mute);font-size:13px">يقرؤها Claude في أقرب جولة، وتجد هنا متى نفّذها وماذا رد.</div>' +
+    '<div class="meta" style="color:var(--mute);font-size:13px">يقرؤها Claude خلال دقائق ما دام الماك شغالًا، وتجد في الرسائل متى نفّذها وماذا رد.</div>' +
     '<label class="fld"><span>ماذا تريد؟</span><textarea id="cmdT" placeholder="مثال: إذا سألت معلمة عن اشتراك الفصل الثاني أعطها الرابط والسعر"></textarea></label>' +
     '<div class="chips">' + sugg.map(function (s) { return '<button class="chip gold" data-sg>' + s + '</button>'; }).join('') + '</div>' +
     '<div class="btns"><button class="btn b-pri" id="cmdGo">' + ic('send') + 'إرسال</button></div>', function (sh, close) {
