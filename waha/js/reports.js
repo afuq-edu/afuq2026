@@ -2,7 +2,7 @@
 'use strict';
 function paperHead(title, sub) {
   var l = C('logo');
-  return '<div class="ph"><div class="pl">' + (l ? '<img src="' + l + '" alt="">' : emblem('#0E5F5E')) + '</div><div class="pc"><b>' + esc(C('platform')) + '</b><span>' + esc(C('school')) + '</span><span>' + esc(C('field')) + '</span></div><div class="pd"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<span>تاريخ الإصدار: ' + fdate(td()) + '</span></div></div>';
+  return '<div class="ph"><div class="pl">' + (l ? '<img src="' + l + '" alt="">' : emblem('#5B6B2A')) + '</div><div class="pc"><b>' + esc(C('platform')) + '</b><span>' + esc(C('school')) + '</span><span>' + esc(C('field')) + '</span></div><div class="pd"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<span>تاريخ الإصدار: ' + fdate(td()) + '</span></div></div>';
 }
 function paperFoot() { return '<div class="psig"><div>' + esc(C('ownerTitle')) + ': <b>' + esc(C('owner')) + '</b></div><div>التوقيع: ..................</div><div>' + fdate(td()) + '</div></div>'; }
 function ptable(head, rows) { return '<table class="pt2"><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '">لا توجد بيانات في هذه الفترة</td></tr>') + '</tbody></table>'; }
