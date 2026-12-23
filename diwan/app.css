@@ -200,3 +200,12 @@ main.t-chat{display:flex;flex-direction:column;min-height:calc(100vh - 60px);pad
 .composer{position:fixed;z-index:29;inset-inline:0;bottom:calc(65px + var(--safe-b));background:var(--bg);border-top:1px solid var(--line);padding:0 14px 10px}
 .composer .reply{max-width:692px;margin-inline:auto}.composer textarea{background:var(--card)!important}
 .card .amt.none{background:var(--line);color:var(--mute);font-size:13px}
+.k-act{background:var(--oksoft);color:var(--ok)}.tli.c-act::before{border-color:var(--ok)}
+.wchk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.wchk svg{width:15px;height:15px}
+.okc{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ok)}.okc svg{width:20px;height:20px}
+.wl{padding:4px 14px}.wl .day{margin:10px 0 2px}
+.wr{display:flex;gap:10px;width:100%;text-align:start;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.wl>.wr:first-child,.wl .day+.wr{border-top:0}
+.wn{flex:none;max-width:104px;background:var(--line);border-radius:9px;padding:1px 8px;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.wt{flex:1;min-width:0;font-size:14.5px;font-weight:600}.wt small{display:block;font-weight:500;font-size:12.5px;color:var(--mute)}
+details.wl summary{padding:10px 0;font-weight:800;cursor:pointer}details.wl .cnt{background:var(--line);border-radius:99px;padding:0 8px;font-size:12px}
