@@ -327,7 +327,7 @@ function shellHTML() {
       '<button class="ic-btn" data-a="mode" title="ثيم المنصة">' + I('palette') + '</button>' +
       '<button class="who" data-a="out" title="تسجيل الخروج">' + I('user') + '<span>' + esc(S.me ? S.me.name : '') + '</span>' + I('out') + '</button>' +
     '</div></header>' +
-    '<div class="subbar"><div class="sub-in"><div class="gsearch">' + I('search') + '<input id="gq" data-live placeholder="بحث شامل في كل الأقسام…" autocomplete="off"></div>' +
+    '<div class="subbar"><div class="sub-in"><div class="gsearch">' + I('search') + '<input id="gq" data-live placeholder="بحث شامل في كل الأقسام…" autocomplete="off"></div><button class="ic-btn ftog" data-a="ftog" title="تصفية حسب العام والفصل والشهر">' + I('filter') + '</button>' +
       '<div class="pf">' + I('filter') + '<select id="fy" title="العام الدراسي"><option value="">' + y + (yClosed(y) ? ' (مؤرشف)' : ' (الحالي)') + '</option>' + years.filter(function (k) { return k !== y; }).reverse().map(function (k) { return '<option value="' + k + '">' + k + (yClosed(k) ? ' (مؤرشف)' : '') + '</option>'; }).join('') + '<option value="all">كل الأعوام</option></select>' +
         '<select id="fs" title="الفصل"><option value="all">كل الفصول</option><option>الأول</option><option>الثاني</option></select>' +
         '<select id="fm" title="الشهر"><option value="all">كل الأشهر</option>' + MONTHS.map(function (m, i) { return '<option value="' + pad(i + 1) + '">' + m + '</option>'; }).join('') + '</select></div>' + (DEMO ? '<span class="demo-tag">عرض تجريبي</span>' : '') + '<span id="sync" class="sync"></span></div></div>' +

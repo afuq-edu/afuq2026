@@ -1110,3 +1110,101 @@ ul.sug{margin:0 0 10px;padding-inline-start:20px}
   .hero .hi{color:#F3DE9A}
   .demo-acc{grid-template-columns:1fr 1fr !important}
 }
+
+/* ===== جولة التحسين ١ ===== */
+.ftog{display:none}
+@media (max-width:720px){
+  .sub-in{gap:8px;padding:8px}
+  .sub-in .gsearch{min-width:0;height:42px}
+  .ftog{display:grid;width:42px;height:42px;border-radius:10px;border:1px solid var(--line-2);background:var(--field);color:#55662A}
+  .sub-in .pf{display:none;width:100%}
+  .sub-in.open .pf{display:flex}
+  .sub-in .demo-tag{font-size:.75rem;padding:3px 8px}
+  .sub-in .sync span{display:none}
+  .nav{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 26px);mask-image:linear-gradient(to left,transparent 0,#000 26px)}
+  .hero .emb,.hero>.emb,.hero .hemb{display:none}
+}
+/* ترويسة الهوية بصورة الواحة */
+.idh{position:relative;overflow:hidden;background:linear-gradient(270deg,rgba(38,48,14,.96) 0%,rgba(52,64,20,.86) 45%,rgba(60,74,24,.35) 100%),url(img/hero.jpg) left 40%/cover no-repeat !important;min-height:180px}
+/* غلاف بصري لكل منشور حسب المنصة */
+.post{padding:0;overflow:hidden;gap:0}
+.post>header,.post>p,.post>footer,.post>div:not(.pcov){margin:12px 16px 0}
+.post>footer{margin-bottom:14px}
+.pcov{position:relative;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;background:linear-gradient(135deg,#3E4C1A,#6B7B2E)}
+.pcov::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.22),transparent 45%),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 8px,transparent 8px 16px)}
+.pcov span{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);z-index:1}
+.pcov span .i{width:26px;height:26px}
+.pcov em{font-style:normal;font-weight:800;font-size:.85rem;background:rgba(0,0,0,.22);padding:4px 10px;border-radius:99px;z-index:1}
+.pcov time{position:absolute;bottom:8px;inset-inline-start:18px;font-size:.78rem;opacity:.85;z-index:1}
+.pc-x{background:linear-gradient(135deg,#1F2610,#4A5A22)}
+.pc-ig{background:linear-gradient(135deg,#6B4E16,#B8902E 55%,#D9B451)}
+.pc-wa{background:linear-gradient(135deg,#2E5A3A,#5E8C4A)}
+.pc-web{background:linear-gradient(135deg,#3E4C1A,#8A9A4A)}
+.post .pi{display:none}
+.post:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px rgba(40,50,10,.55);transition:.25s}
+/* تذييل أنيق */
+.foot{display:flex;justify-content:center;align-items:center;gap:10px;opacity:.85}
+.foot::before,.foot::after{content:"";width:60px;height:1px;background:linear-gradient(90deg,transparent,#C9A447,transparent)}
+
+/* ===== جولة التحسين ٢ ===== */
+.vt>.i{background:linear-gradient(150deg,#55662A,#3E4C1A) !important;color:#F3DE9A !important;box-shadow:0 8px 18px -10px rgba(40,50,10,.7)}
+.vt h1{color:#3E4C1A}
+[data-mode="dark"] .vt h1{color:#F3DE9A}
+.kpi{position:relative;overflow:hidden}
+.kpis:not(.wk) .kpi{border-inline-start:3px solid #C9A447}
+.kpi b{color:#3E4C1A}
+[data-mode="dark"] .kpi b{color:#fff}
+.tw table thead th{background:linear-gradient(180deg,#F3F2E4,#ECEBD8);color:#3E4C1A;font-weight:800}
+[data-mode="dark"] .tw table thead th{background:rgba(255,255,255,.06);color:#F3DE9A}
+.tw table tbody tr:nth-child(even){background:rgba(107,123,46,.035)}
+.tw table tbody tr{transition:background .2s}
+.tw table tbody tr:hover{background:rgba(201,164,71,.12)}
+.qa.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.qa.big .btn{justify-content:center;min-height:50px}
+@media (max-width:720px){
+  .qa.big{grid-template-columns:1fr 1fr}
+  .qa.big .btn.gold{grid-column:1/-1}
+  .vtypes,.plats{display:flex !important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;scrollbar-width:none}
+  .vtypes>*,.plats>*{flex:0 0 42%;scroll-snap-align:start}
+}
+
+/* ===== جولة التحسين ٣: التقارير بهوية واحة العلم (بلا color-mix داخل .paper) ===== */
+.paper .ph{border-bottom:3px double #5B6B2A}
+.paper .pc b,.paper h4,.pk b,.paper .kpi b{color:#3E4C1A}
+.paper h4{border-inline-start-color:#C9A447}
+.pt2 th{background:#F1F0E2;color:#3E4C1A;border-color:#D9D6BC}
+.pt2 td{border-color:#E2DFC8}
+.pt2 tr:nth-child(even) td{background:#FAF9F1}
+.pk>div,.paper .kpi{border-color:#E2DFC8;background:#FAF9F1}
+.paper .chip{background:#F4F3E6;border-color:#E2DFC8}
+.paper::before{content:"";display:block;height:6px;margin:-36px -40px 24px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#3E4C1A,#6B7B2E 45%,#C9A447)}
+@media (max-width:720px){
+  .vh .va{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .vh .va .btn.gold{grid-column:1/-1}
+  .vh .va .btn{justify-content:center}
+  .vt h1{font-size:1.3rem}
+}
+@media (max-width:720px){.paper::before{margin:-20px -20px 16px}}
+@media print{#printzone .paper::before{margin:0 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ===== جولة التحسين ٤: لمسات ===== */
+.mcard .n{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,#55662A,#3E4C1A) !important;color:#F3DE9A !important;box-shadow:0 8px 18px -10px rgba(40,50,10,.7)}
+.mcard{border-top:3px solid transparent;background-image:linear-gradient(var(--card,#fff),var(--card,#fff)),linear-gradient(90deg,#B8902E,#E6C76A,#6B7B2E);background-origin:border-box;background-clip:padding-box,border-box}
+.mcard:hover{transform:translateY(-4px);box-shadow:0 22px 40px -24px rgba(40,50,10,.55)}
+[data-mode="dark"] .mcard{background-image:linear-gradient(rgba(30,36,14,.9),rgba(30,36,14,.9)),linear-gradient(90deg,#B8902E,#E6C76A,#6B7B2E)}
+/* نقش النجمة العُمانية الثمانية خافتًا في خلفية الصفحة */
+[data-theme="waha"] .sky::before,[data-theme="nakhla"] .sky::before{content:"";position:absolute;inset:0;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%236B7B2E' stroke-width='1.2'%3E%3Crect x='30' y='30' width='36' height='36'/%3E%3Crect x='30' y='30' width='36' height='36' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='6'/%3E%3C/g%3E%3C/svg%3E");background-size:96px 96px}
+/* شريط تقدم نحيف ذهبي أعلى الصفحة عند التمرير ونقطة تمييز للعنصر النشط */
+.secnav a.on{box-shadow:0 10px 22px -12px rgba(184,144,46,.8)}
+.empty{border-style:dashed;border-color:#D9C78A}
+.empty .i{color:#B8902E}
+
+/* ===== جولة التحسين ٥ ===== */
+@media (max-width:720px){
+  .note.nbig{flex-direction:column;align-items:stretch;text-align:start}
+  .note.nbig .btn{align-self:stretch;justify-content:center}
+  .reqr{flex-wrap:wrap}
+}
+.login-card .school-line{line-height:1.8}
+.who{box-shadow:0 8px 20px -10px rgba(184,144,46,.8)}

@@ -16,7 +16,7 @@ function loginHTML() {
     : '<form id="rqf" autocomplete="off"><h2>طلب انضمام</h2><p class="school-line">اكتبي اسمك الكامل ورقم هاتفك واختاري رقمًا سريًا. يصل إشعار للمعلم الأول، ويُفعَّل حسابك بعد الموافقة.</p>' +
       '<label>الاسم الكامل<input name="name" required autocomplete="name"></label>' +
       '<label>رقم الهاتف<input name="phone" dir="ltr" inputmode="tel" required placeholder="9xxxxxxx" autocomplete="tel"></label>' +
-      '<label>الصفة<select name="role"><option value="t">معلمة في المجال الثاني</option><option value="m">مديرة المدرسة / الإدارة</option><option value="v">زائرة (مشرفة أو ضيفة)</option></select></label>' +
+      '<input type="hidden" name="role" value="t">' +
       '<label>الرقم السري (٦ أحرف أو أرقام فأكثر)<input name="p1" type="password" dir="ltr" required autocomplete="new-password"></label>' +
       '<label>تأكيد الرقم السري<input name="p2" type="password" dir="ltr" required autocomplete="new-password"></label>' +
       '<button class="btn-gold big" type="submit">' + I('send') + 'إرسال الطلب</button><p class="err" id="rmsg"></p></form>') +
@@ -94,6 +94,7 @@ var ACT = {
   mode:function () { themePicker(); },
   settheme:function (b, id, s, v) { setTheme(v); closeModal(true); var vv = $('#view'); if (vv) vv._h = ''; if (S.role) renderView(); else render(); },
   out:function () { confirmBox('تسجيل الخروج من هذا الجهاز؟', function () { unsubAll(); auth.signOut(); location.hash = ''; }); },
+  ftog:function () { var x = $('.sub-in'); if (x) x.classList.toggle('open'); },
   ltab:function (b, id, s, v) { S.ltab = v; render(); },
   signout:function () { unsubAll(); auth.signOut(); },
   demofill:function (b) { $('#lu').value = b.dataset.u; $('#lp').value = DEMO_PW[b.dataset.u]; },

@@ -88,6 +88,7 @@ VIEWS.visits = function (s) {
 };
 
 /* ---------- ١٢ نبض المجال الثاني ---------- */
+function platKey(p) { p = String(p || ''); return /X|تويتر/.test(p) ? 'x' : /Insta/i.test(p) ? 'ig' : /واتساب/.test(p) ? 'wa' : /موقع/.test(p) ? 'web' : 'o'; }
 function platIcon(p) { return /X|تويتر/.test(p || '') ? 'xlogo' : /Insta/i.test(p || '') ? 'insta' : /واتساب/.test(p || '') ? 'wa' : 'link'; }
 VIEWS.pulse = function (s) {
   var q = S.q.pulse || {}, A = vrecs('pulse');
@@ -100,7 +101,7 @@ VIEWS.pulse = function (s) {
     '<div class="fbar"><div class="fq">' + I('search') + '<input data-q="q" data-s="pulse" value="' + esc(q.q || '') + '" placeholder="بحث في المنشورات…"></div>' + selF('kind', 'كل الأنواع', optsOf('media'), q.kind, 'pulse') + '</div>' +
     (L.length ? '<div class="feed">' + L.map(function (r, i) {
       var pk = r.d.pr ? Object.keys(r.d.pr) : [];
-      return '<article class="post' + (r.st === 'pending' ? ' pend' : '') + '" style="animation-delay:' + Math.min(i, 12) * 40 + 'ms"><header><span class="pi">' + I(platIcon(r.d.plat)) + '</span><div><b>' + esc(r.d.title) + '</b><small>' + esc(r.d.plat || '') + ' · ' + esc(r.d.kind || '') + ' · ' + fdate(r.d.date) + '</small></div>' + (r.st === 'pending' ? chip('بانتظار الاعتماد') : '') + '</header>' +
+      return '<article class="post' + (r.st === 'pending' ? ' pend' : '') + '" style="animation-delay:' + Math.min(i, 12) * 40 + 'ms"><div class="pcov pc-' + platKey(r.d.plat) + '"><span>' + I(platIcon(r.d.plat)) + '</span><em>' + esc(r.d.kind || 'منشور') + '</em><time>' + fdate(r.d.date) + '</time></div><header><span class="pi">' + I(platIcon(r.d.plat)) + '</span><div><b>' + esc(r.d.title) + '</b><small>' + esc(r.d.plat || '') + ' · ' + esc(r.d.kind || '') + ' · ' + fdate(r.d.date) + '</small></div>' + (r.st === 'pending' ? chip('بانتظار الاعتماد') : '') + '</header>' +
         (r.d.body ? '<p>' + esc(String(r.d.body).slice(0, 280)) + (String(r.d.body).length > 280 ? '…' : '') + '</p>' : '') +
         (pk.length ? '<div class="prl">' + pk.map(function (k) { return '<span class="chip prc">' + esc(tname(k)) + ' · ' + esc(r.d.pr[k]) + '</span>'; }).join('') + '</div>' : '') +
         '<footer>' + (r.d.link ? '<a class="btn sm nod" target="_blank" rel="noopener" href="' + esc(r.d.link) + '">' + I('link') + 'فتح المنشور</a>' : '') + '<button class="btn sm" data-a="open" data-id="' + r.id + '">' + I('eye') + 'التفاصيل</button>' + (evOf(r).length ? '<span class="muted">' + I('archive') + evOf(r).length + ' وسائط</span>' : '') + '</footer></article>';
