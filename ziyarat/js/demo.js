@@ -5,7 +5,7 @@ var Demo = (function(){
   var y = (function(){ var d=new Date(), v=d.getFullYear(); return d.getMonth()>=6 ? v+' / '+(v+1) : (v-1)+' / '+v; })();
   var cfg = {school:'مدرسة سَنا الغد (تجريبية)', stages:'للصفوف (1–4)', gov:'محافظة شمال الباطنة', year:y, forms:[]};
   var door = [
-    {sid:'d1', name:'أ. سلمى الراشدية', title:'مديرة المدرسة', adm:true, lead:true},
+    {sid:'d1', name:'أ. سلمى الراشدية', title:'مديرة المدرسة', adm:false, lead:true},
     {sid:'d2', name:'أ. هدى المعمرية', title:'مساعدة المديرة', adm:false, lead:true},
     {sid:'d3', name:'أ. نورة الكندية', title:'معلمة أولى، مجال أول'},
     {sid:'d4', name:'أ. أمل السعدية', title:'معلمة أولى، مجال ثاني'},
