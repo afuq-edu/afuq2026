@@ -43,14 +43,3 @@ function shrink(file, w, h, cb){
   im.onerror=function(){ toast('تعذّر فتح هذه الصورة. جرّبي صورة JPG أو PNG.',1) }; im.src=u;
 }
 function fit(file, max, cb){ var u=URL.createObjectURL(file), im=new Image(); im.onload=function(){ var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=im.naturalWidth*k; c.height=im.naturalHeight*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); cb(c.toDataURL('image/png')); }; im.onerror=function(){toast('تعذّر فتح هذه الصورة.',1)}; im.src=u; }
-/* التوقيع: مسار SVG خفيف بدل صورة */
-function sigSvg(p){ return p?'<svg class="sig" viewBox="0 0 320 120"><path d="'+esc(p)+'" fill="none" stroke="#14315c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':''; }
-function sigPad(title, cur, fn){
-  var path='', o=sheet('<h2>'+esc(title)+'</h2><p class="mut">وقّعي بالإصبع أو القلم داخل المربع.</p><div class="pad"><svg viewBox="0 0 320 120"><path d="M20 92H300" stroke="#b9c4c6" stroke-dasharray="3 5"/><path id="pp" fill="none" stroke="#14315c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="row end"><button class="btn ghost" id="clr">مسح</button><button class="btn" id="ok">اعتماد التوقيع</button></div>','fix');
-  var v=o.querySelector('.pad svg'), pp=o.querySelector('#pp'), on=false; path=cur||''; pp.setAttribute('d',path);
-  function pt(e){ var r=v.getBoundingClientRect(); return ((e.clientX-r.left)*320/r.width).toFixed(1)+' '+((e.clientY-r.top)*120/r.height).toFixed(1); }
-  v.addEventListener('pointerdown',function(e){ on=true; v.setPointerCapture(e.pointerId); path+='M'+pt(e)+'l.1 0'; pp.setAttribute('d',path); e.preventDefault(); });
-  v.addEventListener('pointermove',function(e){ if(!on||path.length>9000) return; path+='L'+pt(e); pp.setAttribute('d',path); });
-  ['pointerup','pointercancel'].forEach(function(n){v.addEventListener(n,function(){on=false})});
-  o.querySelector('#clr').onclick=function(){path='';pp.setAttribute('d','')}; o.querySelector('#ok').onclick=function(){closeSheet();fn(path)};
-}
