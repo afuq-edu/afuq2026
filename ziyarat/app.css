@@ -167,3 +167,5 @@ body{font-size:16px}.shell{padding:0 14px 100px}.brand small,.tools .sync{displa
 @media(prefers-reduced-motion:reduce){.win.pfr.opening .pane>*{animation:none}}
 .chks.pk{max-height:min(46vh,420px)}
 @media(max-width:760px){.lead .win.pfr{--w:130px}}
+/* إظهار الرمز */
+.pw{position:relative;display:block}.pw input{width:100%;padding-inline:52px!important;text-align:center}.eye{position:absolute;inset-inline-end:4px;top:50%;translate:0 -50%;width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center;border-radius:10px}.eye .ic{width:22px;height:22px}.eye[aria-pressed=true]{color:var(--pri)}
