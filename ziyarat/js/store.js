@@ -11,6 +11,9 @@ var Store = (function(){
   var main, doorApp, stopDoor = [], timers = {};
 
   function digits(s){ return String(s||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).trim(); }
+  /* النسخ من واتساب قد يحمل علامات اتجاه لا تُرى، فيُرفض الرمز الصحيح */
+  function clean(s){ return digits(String(s||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\u061c\ufeff]/g,'')); }
+  function signIn(a, em, code){ var c=clean(code), o=digits(code); return a.auth().signInWithEmailAndPassword(em+DOM, c).catch(function(e){ if (o===c || !/wrong-password|invalid-credential|invalid-login/.test(e.code)) throw e; return a.auth().signInWithEmailAndPassword(em+DOM, o); }); }
   function rid(n){ var a=new Uint8Array(n||12), s=''; crypto.getRandomValues(a); a.forEach(function(x){s+='abcdefghjkmnpqrstuvwxyz23456789'[x%31]}); return s; }
   function emit(w){ cb(w); }
 
@@ -103,7 +106,7 @@ var Store = (function(){
   }
   function openDoor(code){
     if (DEMO) return Promise.resolve();
-    return doorApp.auth().signInWithEmailAndPassword('door'+DOM, digits(code)).then(watchDoor);
+    return signIn(doorApp, 'door', code).then(watchDoor);
   }
   function enter(user){
     if (user.email === 'admin'+DOM) { S.me = {uid:user.uid, sid:null, adm:true, root:true}; if (!doorApp.auth().currentUser) rootDoor(); return Promise.resolve(); }
@@ -123,12 +126,12 @@ var Store = (function(){
   function setMe(u,d){ var v=d.data(); S.me={uid:u.uid, sid:v.sid, adm:!!v.adm}; if (S.remember) localStorage.setItem('zyr_me', JSON.stringify(S.me)); }
   function rootDoor(){ var keep = doorApp; doorApp = main; watchDoor(); doorApp = keep; }
   function login(who, code, remember){
-    if (DEMO) { if (digits(code) !== Demo.code) return Promise.reject({code:'auth/wrong-password'}); S.me = who==='admin' ? {uid:'r',sid:null,adm:true,root:true} : Demo.user(who); if (S.me.sid) box(S.me.sid); watchList(); return Promise.resolve(); }
+    if (DEMO) { if (clean(code) !== Demo.code) return Promise.reject({code:'auth/wrong-password'}); S.me = who==='admin' ? {uid:'r',sid:null,adm:true,root:true} : Demo.user(who); if (S.me.sid) box(S.me.sid); watchList(); return Promise.resolve(); }
     S.remember = !!remember; localStorage.setItem('zyr_keep', remember?'1':'0');
     var P = firebase.auth.Auth.Persistence;
     return main.auth().setPersistence(remember ? P.LOCAL : P.SESSION)
-      .then(function(){ return main.auth().signInWithEmailAndPassword((who==='admin'?'admin':one(who).em)+DOM, digits(code)); })
-      .then(function(r){ S.tmpCode = digits(code); return enter(r.user); }).then(watchList);
+      .then(function(){ return signIn(main, who==='admin'?'admin':one(who).em, code); })
+      .then(function(r){ S.tmpCode = clean(code); return enter(r.user); }).then(watchList);
   }
   function logout(){
     Object.keys(S.boxes).forEach(function(k){ if (S.boxes[k].stop) S.boxes[k].stop(); clearTimeout(S.boxes[k].kt); });
@@ -168,11 +171,11 @@ var Store = (function(){
   function changeCode(old, nw){
     if (DEMO) return Promise.resolve();
     var u = main.auth().currentUser;
-    return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, digits(old))).then(function(){ return u.updatePassword(digits(nw)); });
+    return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, digits(old))).then(function(){ return u.updatePassword(clean(nw)); });
   }
   /* الدخول الأول برمز الإدارة المؤقت: تختار رمزها، فلا يعرفه بعدها أحد */
   function pickCode(nw){
-    nw = digits(nw); if (nw === S.tmpCode) return Promise.reject({msg:'اختاري رمزًا غير الرمز المؤقت.'});
+    nw = clean(nw); if (nw === S.tmpCode) return Promise.reject({msg:'اختاري رمزًا غير الرمز المؤقت.'});
     return main.auth().currentUser.updatePassword(nw).then(function(){ return db(main).collection('zyr_door').doc(S.me.sid).update({tmp:false}); })
       .then(function(){ var d = one(S.me.sid); if (d) d.tmp = false; return kset('door', S.door); });
   }
