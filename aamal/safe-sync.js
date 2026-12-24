@@ -143,7 +143,7 @@ var filesChecked=false;
 function checkFiles(){if(filesChecked)return;filesChecked=true;var ids=Object.keys(fileIds()),i=0,ch=false;
   (function nx(){if(i>=ids.length){if(ch){lss();changed();}return;}var fid=ids[i++];
     A.fGet(fid).then(function(m){if(!m||!m.blob)return;return tmo(db.collection(FC).doc(fid).get(),20000).then(function(d){if(!d.exists&&M.fup[fid]!==0){M.fup[fid]=0;ch=true;}});}).catch(function(){}).then(nx);})();}
-setInterval(function(){if(document.visibilityState==='visible')pull();},120000);
+setInterval(function(){if(document.visibilityState==='visible')pull();},1800000);
 /* تنزيل كل صور الجهاز الآخر وملفاته إلى هذا الجهاز، فتبقى محفوظة حتى بلا إنترنت */
 var pfTry=0;
 function prefetch(){if(prefetching||!user)return;prefetching=true;var ids=Object.keys(fileIds()),i=0,miss=0,got=0;
