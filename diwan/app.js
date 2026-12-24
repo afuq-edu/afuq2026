@@ -13,8 +13,19 @@ var $app = document.getElementById('app');
 
 /* ---------- أدوات ---------- */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function linkify(s) { return esc(s).replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
-function safeUrl(u) { return /^https:\/\//i.test(u || '') ? esc(u) : ''; }
+/* الروابط: كاملة، أو بلا https (www. وafuq-edu.github.io)؛ علامات الترقيم في آخر الجملة ليست من الرابط */
+var LINK = /(^|[\s(\[«"':،])((?:https?:\/\/|www\.|afuq-edu\.github\.io)[^\s<>«»"]+)/gi;
+function fullUrl(u) { u = String(u || '').trim(); if (/^(www\.|afuq-edu\.github\.io)/i.test(u)) u = 'https://' + u; else if (/^\/[a-z0-9_-]/i.test(u)) u = 'https://afuq-edu.github.io/afuq2026' + u.replace(/^\/afuq2026(?=\/|$)/, ''); return u; }
+function safeUrl(u) { u = fullUrl(u); return /^https?:\/\/[^\s]+$/i.test(u) ? esc(u) : ''; }
+function linkify(s) {
+  s = String(s == null ? '' : s); var out = '', at = 0, m; LINK.lastIndex = 0;
+  while ((m = LINK.exec(s))) {
+    var u = m[2].replace(/[.,;:!?،؛؟)\]'*]+$/, ''), st = m.index + m[1].length; if (!safeUrl(u)) continue;
+    out += esc(s.slice(at, st)) + '<a class="lk" dir="ltr" href="' + safeUrl(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>'; at = LINK.lastIndex = st + u.length;
+  }
+  return out + esc(s.slice(at));
+}
+function linkBtn(x) { var u = safeUrl(x.link); return u ? '<a class="btn lkb" href="' + u + '" target="_blank" rel="noopener">' + ic('link') + 'افتح الرابط</a>' : ''; }
 function num(n) { n = Number(n) || 0; return (Math.round(n * 1000) / 1000).toLocaleString('en-US', {maximumFractionDigits: 3}); }
 function money(n) { if (n == null || n === '') return '<span class="amt none">لم يُحدد</span>'; return '<span class="amt">' + num(n) + ' <small>ر.ع</small></span>'; }
 var RTF = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat('ar', {numeric: 'auto'}) : null;
@@ -147,9 +158,9 @@ function meta(x) {
 function askCard(x) {
   var opts = (x.opts || []).map(function (o, i) { return '<button class="chip" data-opt="' + i + '">' + esc(o) + '</button>'; }).join('');
   return '<div class="card ask' + (x.pri ? ' pri' : '') + '" data-id="' + esc(x.id) + '">' +
-    '<div class="row">' + kico('ask') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div></div>' +
+    '<div class="row">' + kico('ask') + '<div style="flex:1;min-width:0"><div class="ttl">' + linkify(x.t) + '</div>' + meta(x) + '</div></div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
-    (safeUrl(x.link) ? '<div class="meta" style="margin-top:6px"><a href="' + safeUrl(x.link) + '" target="_blank" rel="noopener">' + ic('link').replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"') + ' فتح الرابط</a></div>' : '') +
+    linkBtn(x) +
     (opts ? '<div class="chips">' + opts + '</div>' : '') +
     '<div class="reply"><textarea rows="1" placeholder="اكتب ردك…" aria-label="ردك"></textarea><button class="send" aria-label="إرسال" disabled>' + ic('send') + '</button></div>' +
     '</div>';
@@ -158,8 +169,8 @@ function probCard(x) {
   var short = isShort(x);
   return '<div class="card ask" data-id="' + esc(x.id) + '">' +
     '<div class="row">' + kico('pay') + '<div style="flex:1;min-width:0"><div class="ttl">' + (short ? 'إيصال ناقص' : 'تحويل راجع') + '</div>' + meta(x) + '</div>' + money(x.amt) + '</div>' +
-    '<div class="body">' + esc(x.t) + (short ? '\nوصل ' + num(Number(x.amt) || 0) + ' ر.ع من ' + num(x.due) + '، والباقي ' + num(x.due - (Number(x.amt) || 0)) + ' ر.ع.' : '\nلم يُحتسب في الأرباح.') + '</div>' +
-    (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
+    '<div class="body">' + linkify(x.t) + (short ? '\nوصل ' + num(Number(x.amt) || 0) + ' ر.ع من ' + num(x.due) + '، والباقي ' + num(x.due - (Number(x.amt) || 0)) + ' ر.ع.' : '\nلم يُحتسب في الأرباح.') + '</div>' +
+    (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') + linkBtn(x) +
     '<div class="btns"><button class="btn b-ok" data-ack="1">' + ic('check') + 'علمت</button></div>' +
     '</div>';
 }
@@ -167,12 +178,12 @@ function rowCard(x, extra) {
   var right = x.k === 'pay' ? money(x.amt) : pill(x);
   if (x.k === 'order') { var stg = ['new', 'work', 'sent', 'done'], ix = stg.indexOf(x.st); extra = '<div class="steps' + (x.st === 'hold' ? ' hold' : '') + '">' + stg.map(function (k, i) { return '<i class="' + (i <= ix ? 'on' : '') + '"></i>'; }).join('') + '</div>' + (extra || ''); }
   return '<div class="card tap" data-open="' + esc(x.id) + '"><div class="row">' + kico(x.k) +
-    '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div>' + right + '</div>' +
+    '<div style="flex:1;min-width:0"><div class="ttl">' + linkify(x.t) + '</div>' + meta(x) + '</div>' + right + '</div>' +
     (x.k === 'pay' ? '<div style="margin-top:6px">' + pill(x) + '</div>' : '') +
-    (x.ans && x.k !== 'pay' ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك: ' : 'Claude: ') + '</b>' + esc(x.ans) + '</div>' : '') +
-    repLine(x) + readMark(x) + (extra || '') + '</div>';
+    (x.ans && x.k !== 'pay' ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك: ' : 'Claude: ') + '</b>' + linkify(x.ans) + '</div>' : '') +
+    repLine(x) + linkBtn(x) + readMark(x) + (extra || '') + '</div>';
 }
-function repLine(x) { return x.rep ? '<div class="ans"><b>Claude: </b>' + esc(x.rep) + '</div>' : ''; }
+function repLine(x) { return x.rep ? '<div class="ans"><b>Claude: </b>' + linkify(x.rep) + '</div>' : ''; }
 function readMark(x) {
   if (x.ansBy !== 'issa' && !(x.k === 'cmd' && x.st === 'open')) return '';
   if (x.k === 'cmd' && x.st === 'done') return '';
@@ -208,8 +219,8 @@ function viewHome() {
   return h;
 }
 function tlItem(x) {
-  return '<div class="tli c-' + x.k + '" data-open="' + esc(x.id) + '" style="cursor:pointer"><div class="t">' + (x.k === 'cmd' ? 'تعليماتك: ' : '') + esc(x.t) + (x.k === 'pay' && x.amt ? ' · ' + num(x.amt) + ' ر.ع' : '') + '</div>' +
-    '<div class="m">' + KN[x.k] + (x.who ? ' · ' + esc(x.who) : '') + (stName(x) ? ' · ' + stName(x) : '') + ' · ' + ago(x.ut || x.at) + '</div></div>';
+  return '<div class="tli c-' + x.k + '" data-open="' + esc(x.id) + '" style="cursor:pointer"><div class="t">' + (x.k === 'cmd' ? 'تعليماتك: ' : '') + linkify(x.t) + (x.k === 'pay' && x.amt ? ' · ' + num(x.amt) + ' ر.ع' : '') + '</div>' +
+    '<div class="m">' + KN[x.k] + (x.who ? ' · ' + esc(x.who) : '') + (stName(x) ? ' · ' + stName(x) : '') + ' · ' + ago(x.ut || x.at) + '</div>' + linkBtn(x) + '</div>';
 }
 function viewOrders() {
   var all = ITEMS.filter(function (x) { return x.k === 'order'; });
@@ -278,7 +289,7 @@ function viewChat() {
     var mine = x.k === 'cmd', full = mine && x.b ? x.b : x.t;
     h += '<div class="bub ' + (mine ? 'me' : 'cl') + '" data-open="' + esc(x.id) + '">' +
       (mine ? '' : '<small>' + (x.k === 'note' ? 'Claude' : KN[x.k]) + (x.who ? ' · <bdi>' + esc(x.who) + '</bdi>' : '') + '</small>') +
-      '<div class="bt">' + linkify(full) + '</div>' + (!mine && x.b ? '<div class="bb clamp">' + linkify(x.b) + '</div>' : '') + numsRow(x) +
+      '<div class="bt">' + linkify(full) + '</div>' + (!mine && x.b ? '<div class="bb clamp">' + linkify(x.b) + '</div>' : '') + numsRow(x) + linkBtn(x) +
       '<div class="bm">' + clock(x.at) + (mine ? ' · ' + (x.st === 'done' ? 'نُفذت ✓✓' : x.seen ? 'قرأها Claude ✓' : 'أُرسلت') : isOpenAsk(x) ? ' · اضغط للرد' : '') + '</div></div>';
     if (x.ans) h += '<div class="bub ' + (x.ansBy === 'issa' ? 'me' : 'cl') + '" data-open="' + esc(x.id) + '"><small>ردًا على: ' + esc(x.t.slice(0, 50)) + '</small><div class="bt">' + linkify(x.ans) + '</div><div class="bm">' + clock(x.ansAt || x.ut) + '</div></div>';
     if (x.rep) h += '<div class="bub cl" data-open="' + esc(x.id) + '"><small>Claude · ردًا على: ' + esc(x.t.slice(0, 50)) + '</small><div class="bt">' + linkify(x.rep) + '</div><div class="bm">' + clock(x.repAt || x.ut) + '</div></div>';
@@ -290,7 +301,7 @@ function viewWa() {
   var w = waiting(), by = function (st) { return ITEMS.filter(function (x) { return x.k === 'order' && x.st === st; }); };
   var acts = ITEMS.filter(function (x) { return x.k === 'act'; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
   var today = acts.filter(function (x) { return dayLabel(x.at) === 'اليوم'; }), work = by('new').concat(by('work')), sent = by('sent'), hold = by('hold');
-  var row = function (x, sub) { return '<button class="wr" data-open="' + esc(x.id) + '"><span class="wn"><bdi>' + esc(x.who || 'عام') + '</bdi></span><span class="wt">' + esc(x.t) + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>'; };
+  var row = function (x, sub) { return '<button class="wr" data-open="' + esc(x.id) + '"><span class="wn"><bdi>' + esc(x.who || 'عام') + '</bdi></span><span class="wt">' + esc(x.t) + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + linkBtn(x); };
   var h = '<h2 class="sec" style="margin-top:4px">تحديثات واتساب</h2><div class="card"><div class="big3">' +
     '<div><div class="n" style="color:var(' + (w.length ? '--bad' : '--ok') + ')">' + w.length + '</div><div class="l">يحتاج تدخلك</div></div>' +
     '<div><div class="n" style="color:var(--ok)">' + today.length + '</div><div class="l">أنجزته اليوم</div></div>' +
@@ -319,7 +330,7 @@ function logList(list, q) {
   var h = '', last = '';
   list.slice(0, 200).forEach(function (x) {
     var d = dayLabel(x.at); if (d !== last) { h += '<div class="day">' + d + '</div>'; last = d; }
-    h += x.k === 'report' ? '<div class="card tap report" data-open="' + esc(x.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div><div class="meta">' + clock(x.at) + '</div></div></div>' + (x.b ? '<div class="body clamp">' + esc(x.b) + '</div>' : '') + numsRow(x) + '</div>' : rowCard(x);
+    h += x.k === 'report' ? '<div class="card tap report" data-open="' + esc(x.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div><div class="meta">' + clock(x.at) + '</div></div></div>' + (x.b ? '<div class="body clamp">' + linkify(x.b) + '</div>' : '') + numsRow(x) + linkBtn(x) + '</div>' : rowCard(x);
   });
   return h;
 }
@@ -425,11 +436,11 @@ var X = '<button class="x" aria-label="إغلاق">' + ic('x') + '</button>';
 function openItem(id) {
   var x = find(id); if (!x) return;
   var h = '<h3>' + kico(x.k) + '<span style="flex:1">' + KN[x.k] + '</span>' + X + '</h3>' +
-    '<div class="card" style="margin-top:10px"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) +
+    '<div class="card" style="margin-top:10px"><div class="ttl">' + linkify(x.t) + '</div>' + meta(x) +
     '<div style="margin-top:8px;display:flex;gap:8px;align-items:center">' + pill(x) + (x.amt != null && x.amt !== '' ? money(x.amt) : '') + '</div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
-    (safeUrl(x.link) ? '<div style="margin-top:8px"><a href="' + safeUrl(x.link) + '" target="_blank" rel="noopener">فتح الرابط</a></div>' : '') +
-    (x.ans ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك' : 'Claude') + ' (' + ago(x.ansAt) + '): </b>' + esc(x.ans) + '</div>' : '') + repLine(x) +
+    linkBtn(x) +
+    (x.ans ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك' : 'Claude') + ' (' + ago(x.ansAt) + '): </b>' + linkify(x.ans) + '</div>' : '') + repLine(x) +
     '</div>';
   if (x.k === 'order') {
     h += '<div class="fld"><span>غيّر حالة الطلب</span><div class="chips" style="margin:0">' + Object.keys(ST.order).map(function (k) { return '<button class="chip' + (x.st === k ? ' on' : '') + '" data-ost="' + k + '">' + ST.order[k] + '</button>'; }).join('') + '</div></div>';

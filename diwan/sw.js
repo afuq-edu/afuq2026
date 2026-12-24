@@ -1,5 +1,5 @@
 /* الديوان: عمل دون اتصال + استقبال إشعارات Claude (Web Push) */
-var V='diwan-v8';
+var V='diwan-v9';
 var CORE=['./','index.html','app.css','app.js','manifest.webmanifest','icons/icon-192.png','icons/badge-96.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf('diwan-')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
