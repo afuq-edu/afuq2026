@@ -12,18 +12,18 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://afuq-edu.github.io/afuq2026/ziyarat/icons/og.jpg?v=1">
 <meta name="theme-color" content="#17605F">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/favicon-64.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الزيارات الإشرافية">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=1">
-<script>try{var t=localStorage.getItem('zyr_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الزيارات الإشرافية">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css?v=3">
+<script>try{var t=localStorage.getItem('zyr_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(/[?&]demo=1/.test(location.search)){document.querySelector('link[rel=manifest]').href='demo.webmanifest';document.querySelector('meta[name=apple-mobile-web-app-title]').content='الزيارات (تجريبي)'}</script>
 </head>
 <body>
 <div id="app"></div><div id="print"></div>
 <noscript><p style="padding:40px;text-align:center">يلزم تفعيل JavaScript لفتح التطبيق.</p></noscript>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
-<script src="js/forms.js?v=1"></script><script src="js/ui.js?v=1"></script><script src="js/demo.js?v=1"></script><script src="js/store.js?v=1"></script><script src="js/print.js?v=1"></script><script src="js/app.js?v=1"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="js/forms.js?v=3"></script><script src="js/ui.js?v=3"></script><script src="js/demo.js?v=3"></script><script src="js/store.js?v=3"></script><script src="js/print.js?v=3"></script><script src="js/app.js?v=3"></script>
 </body>
 </html>

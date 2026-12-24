@@ -1,5 +1,5 @@
 /* طبقة البيانات. قاعدتان:
-   ١) الخصوصية في القواعد: كل موظفة صندوقها zyr_box/<sid>/rec، ولا يقرؤه غيرها إلا من مُنحت «ترى الكل».
+   ١) الخصوصية في القواعد: كل موظفة صندوقها zyr_box/<sid>/rec، ولا يقرؤه غيرها.
    ٢) الحصة اليومية: لا قراءة دورية. مستمع واحد لكل صندوق يطلب ما تغيّر بعد آخر مزامنة فقط. */
 var Store = (function(){
   var FB = {apiKey:"AIzaSyD36s5fxlmZG81sKmpcdBJM8OrTXd0_tYo",authDomain:"najm-alusbu-8613.firebaseapp.com",projectId:"najm-alusbu-8613",storageBucket:"najm-alusbu-8613.firebasestorage.app",messagingSenderId:"133814050788",appId:"1:133814050788:web:74fba9d603434670fb31f1"};
@@ -24,7 +24,7 @@ var Store = (function(){
   function box(sid){
     var b = S.boxes[sid]; if (b) return b;
     b = S.boxes[sid] = {sid:sid, recs:{}, pend:{}, last:0, ready:false, live:false, mine:{}};
-    if (DEMO) { b.recs = Demo.box(sid); b.ready = b.live = true; return b; }
+    if (DEMO) { b.recs = Demo.load(sid); b.ready = b.live = true; return b; }
     var own = S.me && S.me.sid === sid;
     b.boot = Promise.all([S.remember ? kget('box:'+sid) : null, own ? kget('pend:'+sid) : null]).then(function(r){
       if (S.boxes[sid] !== b) return;
@@ -69,7 +69,7 @@ var Store = (function(){
   }
   function put(rec, now){
     var b = box(S.me.sid); rec.y = rec.y || S.cfg.year; b.recs[rec.id] = rec;
-    if (DEMO) { emit('box'); return Promise.resolve(true); }
+    if (DEMO) { Demo.save(S.me.sid, b.recs); emit('box'); return Promise.resolve(true); }
     var old = b.pend[rec.id]; b.pend[rec.id] = {rec:JSON.parse(JSON.stringify(rec)), base: old ? old.base : (rec.ut||0), ws:(b.mine[rec.id]||[]).slice()};
     var k = keepPend(b); clearTimeout(timers[rec.id]);
     if (now) { push(b, rec.id); emit('box'); return k; }
@@ -85,7 +85,7 @@ var Store = (function(){
     stopDoor = [db(doorApp).collection('zyr_door').onSnapshot(function(sn){
       S.door = sn.docs.map(function(d){return Object.assign({sid:d.id}, d.data())}).sort(function(a,b){return (a.ord||0)-(b.ord||0)});
       if (!sn.metadata.fromCache) kset('door', S.door);
-      if (S.me && S.me.sid && !sn.metadata.fromCache) { var d = one(S.me.sid); if (!d || d.uid !== S.me.uid) { S.revoked = true; logout(); } else if (!!d.all !== S.me.all) { /* سُحب الاطلاع أو مُنح: المستمعات المفتوحة لا تُعاد مراجعتها على الخادم فورًا */ S.me.all = !!d.all; if (S.remember) localStorage.setItem('zyr_me', JSON.stringify(S.me)); Object.keys(S.boxes).forEach(function(k){ if (k !== S.me.sid) { var b=S.boxes[k]; if (b.stop) b.stop(); clearTimeout(b.kt); delete S.boxes[k]; kdel('box:'+k); } }); emit('all'); } }
+      if (S.me && S.me.sid && !sn.metadata.fromCache) { var d = one(S.me.sid); if (!d || d.uid !== S.me.uid) { S.revoked = true; logout(); } }
       emit('door');
     }, function(e){ S.doorErr = e.code; emit('door'); }),
     db(doorApp).collection('zyr_cfg').doc('main').onSnapshot(function(d){ S.cfg = Object.assign({year:thisYear()}, d.data()||{}); kset('cfg', S.cfg); emit('door'); }, function(){})];
@@ -106,15 +106,15 @@ var Store = (function(){
     return doorApp.auth().signInWithEmailAndPassword('door'+DOM, digits(code)).then(watchDoor);
   }
   function enter(user){
-    if (user.email === 'admin'+DOM) { S.me = {uid:user.uid, sid:null, adm:true, all:false, root:true}; if (!doorApp.auth().currentUser) rootDoor(); return Promise.resolve(); }
+    if (user.email === 'admin'+DOM) { S.me = {uid:user.uid, sid:null, adm:true, root:true}; if (!doorApp.auth().currentUser) rootDoor(); return Promise.resolve(); }
     var c = S.remember && localStorage.getItem('zyr_me');
     if (c) { c = JSON.parse(c); if (c.uid === user.uid) { S.me = c; box(c.sid); db(main).collection('zyr_users').doc(user.uid).get().then(function(d){ if (!d.exists) return logout(); setMe(user,d); emit('box'); },function(){}); return Promise.resolve(); } }
     return db(main).collection('zyr_users').doc(user.uid).get().then(function(d){ if (!d.exists) throw {code:'gone'}; setMe(user,d); box(S.me.sid); });
   }
-  function setMe(u,d){ var v=d.data(); S.me={uid:u.uid, sid:v.sid, all:!!v.all, adm:!!v.adm}; if (S.remember) localStorage.setItem('zyr_me', JSON.stringify(S.me)); }
+  function setMe(u,d){ var v=d.data(); S.me={uid:u.uid, sid:v.sid, adm:!!v.adm}; if (S.remember) localStorage.setItem('zyr_me', JSON.stringify(S.me)); }
   function rootDoor(){ var keep = doorApp; doorApp = main; watchDoor(); doorApp = keep; }
   function login(who, code, remember){
-    if (DEMO) { if (digits(code) !== Demo.code) return Promise.reject({code:'auth/wrong-password'}); S.me = who==='admin' ? {uid:'r',sid:null,adm:true,all:false,root:true} : Demo.user(who); if (S.me.sid) box(S.me.sid); return Promise.resolve(); }
+    if (DEMO) { if (digits(code) !== Demo.code) return Promise.reject({code:'auth/wrong-password'}); S.me = who==='admin' ? {uid:'r',sid:null,adm:true,root:true} : Demo.user(who); if (S.me.sid) box(S.me.sid); return Promise.resolve(); }
     S.remember = !!remember; localStorage.setItem('zyr_keep', remember?'1':'0');
     var P = firebase.auth.Auth.Persistence;
     return main.auth().setPersistence(remember ? P.LOCAL : P.SESSION)
@@ -138,13 +138,13 @@ var Store = (function(){
   /* الرمز الجديد = حساب جديد يرث الصندوق نفسه، فلا يلزم معرفة الرمز القديم */
   function saveStaff(p, code){
     var cur = p.sid && one(p.sid), sid = p.sid || 's'+rid(9);
-    var v = {name:p.name, title:p.title, photo:p.photo||'', all:!!p.all, adm:!!p.adm, ord:p.ord!=null?p.ord:(cur&&cur.ord!=null?cur.ord:(S.door||[]).length), lead:!!p.lead};
+    var v = {name:p.name, title:p.title, photo:p.photo||'', adm:!!p.adm, ord:p.ord!=null?p.ord:(cur&&cur.ord!=null?cur.ord:(S.door||[]).length), lead:!!p.lead};
     if (DEMO) { if (cur) Object.assign(cur, v); else S.door.push(Object.assign({sid:sid},v)); emit('door'); return Promise.resolve(sid); }
     var em = cur && !code ? cur.em : 's'+rid(11);
     return (cur && !code ? Promise.resolve(cur.uid) : newAccount(em, code)).then(function(uid){
       var B = db(main).batch(); v.uid = uid; v.em = em;
       if (cur && cur.uid !== uid) B.delete(db(main).collection('zyr_users').doc(cur.uid));
-      B.set(db(main).collection('zyr_users').doc(uid), {sid:sid, all:v.all, adm:v.adm});
+      B.set(db(main).collection('zyr_users').doc(uid), {sid:sid, adm:v.adm});
       B.set(db(main).collection('zyr_door').doc(sid), v);
       return B.commit().then(function(){ return sid; });
     });
