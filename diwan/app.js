@@ -80,7 +80,7 @@ function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 var KN = {ask: 'سؤال', order: 'طلب', pay: 'مبلغ', report: 'تقرير', note: 'رسالة', act: 'إنجاز', cmd: 'تعليماتك'};
 var ST = {
   order: {new: 'جديد', work: 'قيد العمل', sent: 'أُرسل للزبونة', done: 'منتهٍ', hold: 'مؤجل'},
-  pay: {wait: 'منتظر', claimed: 'تقول إنها حوّلت', got: 'وصل', no: 'لم يصل'},
+  pay: {wait: 'منتظر', got: 'وصل', back: 'راجع', no: 'لم يصل'},
   ask: {open: 'ينتظر ردك', answered: 'رددتَ', closed: 'أُغلق', done: 'أُغلق'},
   cmd: {open: 'لم تُنفذ بعد', done: 'نُفذت'},
   report: {}, note: {}, act: {}
@@ -91,8 +91,11 @@ function kico(k) { return '<div class="kico k-' + k + '">' + ic(k === 'cmd' ? 'c
 
 /* ---------- الحساب ---------- */
 function isOpenAsk(x) { return x.k === 'ask' && x.st === 'open'; }
-function isClaim(x) { return x.k === 'pay' && x.st === 'claimed'; }
-function waiting() { return ITEMS.filter(function (x) { return isOpenAsk(x) || isClaim(x); }).sort(function (a, b) { return (b.pri ? 1 : 0) - (a.pri ? 1 : 0) || (a.at || 0) - (b.at || 0); }); }
+/* أي إيصال يُرسل يُحتسب واصلًا بلا سؤال (طلب عيسى 2026-12-24)؛ التنبيه للمبلغ الناقص والتحويل الراجع فقط */
+function isShort(x) { return x.k === 'pay' && x.st === 'got' && Number(x.due) > (Number(x.amt) || 0); }
+function isProb(x) { return !x.ack && (isShort(x) || (x.k === 'pay' && x.st === 'back')); }
+function gotAt(x) { return x.ansAt || x.ut || x.at; }
+function waiting() { return ITEMS.filter(function (x) { return isOpenAsk(x) || isProb(x); }).sort(function (a, b) { return (b.pri ? 1 : 0) - (a.pri ? 1 : 0) || (a.at || 0) - (b.at || 0); }); }
 function sum(f) { return ITEMS.filter(f).reduce(function (t, x) { return t + (Number(x.amt) || 0); }, 0); }
 function monthStart() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }
 function stats() {
@@ -100,7 +103,7 @@ function stats() {
   return {
     wait: waiting().length,
     active: ITEMS.filter(function (x) { return x.k === 'order' && ['new', 'work', 'sent'].indexOf(x.st) >= 0; }).length,
-    pending: sum(function (x) { return x.k === 'pay' && (x.st === 'wait' || x.st === 'claimed'); }),
+    pending: sum(function (x) { return x.k === 'pay' && x.st === 'wait'; }),
     month: sum(function (x) { return x.k === 'pay' && x.st === 'got' && (x.ansAt || x.ut || x.at) >= ms; }),
     total: sum(function (x) { return x.k === 'pay' && x.st === 'got'; }),
     cmds: ITEMS.filter(function (x) { return x.k === 'cmd' && x.st === 'open'; }).length
@@ -121,8 +124,8 @@ function answer(id, text) {
 }
 function confirmPay(id, ok) {
   buzz();
-  var x = find(id), prev = x ? x.st : 'claimed';
-  return upd(id, {st: ok ? 'got' : 'no', ansAt: Date.now(), ansBy: 'issa', seen: false}).then(function () { undoToast(ok ? 'سُجّل أن المبلغ <b>وصل</b>' : 'سُجّل أن المبلغ <b>لم يصل</b>، وسيتابعه Claude', {st: prev, ansBy: null, seen: true}, id); });
+  var x = find(id), prev = x ? x.st : 'wait';
+  return upd(id, {st: ok ? 'got' : 'no', ansAt: Date.now(), ansBy: 'issa', seen: false}).then(function () { undoToast(ok ? 'سُجّل أن المبلغ <b>وصل</b>' : 'سُجّل أن المبلغ <b>لم يصل</b>، وسيتابعه Claude', {st: prev, ansBy: x && x.ansBy || null, ansAt: prev === 'got' ? gotAt(x) : x && x.ansAt || null, seen: true}, id); });
 }
 function addCmd(t, b) {
   var now = Date.now();
@@ -151,11 +154,13 @@ function askCard(x) {
     '<div class="reply"><textarea rows="1" placeholder="اكتب ردك…" aria-label="ردك"></textarea><button class="send" aria-label="إرسال" disabled>' + ic('send') + '</button></div>' +
     '</div>';
 }
-function claimCard(x) {
+function probCard(x) {
+  var short = isShort(x);
   return '<div class="card ask" data-id="' + esc(x.id) + '">' +
-    '<div class="row">' + kico('pay') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div>' + money(x.amt) + '</div>' +
+    '<div class="row">' + kico('pay') + '<div style="flex:1;min-width:0"><div class="ttl">' + (short ? 'إيصال ناقص' : 'تحويل راجع') + '</div>' + meta(x) + '</div>' + money(x.amt) + '</div>' +
+    '<div class="body">' + esc(x.t) + (short ? '\nوصل ' + num(Number(x.amt) || 0) + ' ر.ع من ' + num(x.due) + '، والباقي ' + num(x.due - (Number(x.amt) || 0)) + ' ر.ع.' : '\nلم يُحتسب في الأرباح.') + '</div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
-    '<div class="btns"><button class="btn b-ok" data-pay="1">' + ic('check') + 'وصل</button><button class="btn b-bad" data-pay="0">لم يصل</button></div>' +
+    '<div class="btns"><button class="btn b-ok" data-ack="1">' + ic('check') + 'علمت</button></div>' +
     '</div>';
 }
 function rowCard(x, extra) {
@@ -192,12 +197,12 @@ function viewHome() {
     '</div><button class="ask-cl" data-act="cmd">' + ic('chat') + 'اكتب مهمة أو تعليمات لـ Claude</button></div>';
   h += pushNotice();
   h += '<h2 class="sec" id="wait">تنتظر ردك' + (w.length ? '<span class="cnt">' + w.length + '</span>' : '') + '</h2>';
-  h += w.length ? w.map(function (x) { return isClaim(x) ? claimCard(x) : askCard(x); }).join('') : '<div class="card">' + empty('sparkle', 'لا شيء ينتظرك. سيصلك إشعار حين يحتاجك Claude.') + '</div>';
+  h += w.length ? w.map(function (x) { return isProb(x) ? probCard(x) : askCard(x); }).join('') : '<div class="card">' + empty('sparkle', 'لا شيء ينتظرك. سيصلك إشعار حين يحتاجك Claude.') + '</div>';
   var rep = ITEMS.filter(function (x) { return x.k === 'report'; })[0];
   if (rep && Date.now() - rep.at < 36 * 3600e3) h += '<h2 class="sec">آخر تقرير</h2><div class="card tap report" data-open="' + esc(rep.id) + '"><div class="row">' + kico('report') + '<div style="flex:1;min-width:0"><div class="ttl">' + esc(rep.t) + '</div><div class="meta">' + ago(rep.at) + '</div></div></div>' + (rep.b ? '<div class="body clamp">' + esc(rep.b) + '</div>' : '') + numsRow(rep) + '</div>';
   var cm = ITEMS.filter(function (x) { return x.k === 'cmd' && x.st === 'open'; });
   if (cm.length) h += '<h2 class="sec">تعليماتك قيد التنفيذ<span class="cnt">' + cm.length + '</span></h2>' + cm.map(function (x) { return rowCard(x); }).join('');
-  var recent = ITEMS.filter(function (x) { return !(isOpenAsk(x) || isClaim(x)); }).slice(0, 8);
+  var recent = ITEMS.filter(function (x) { return !(isOpenAsk(x) || isProb(x)); }).slice(0, 8);
   h += '<h2 class="sec">آخر ما جرى<button class="more" data-go="log">السجل كاملًا</button></h2>';
   h += recent.length ? '<div class="card"><div class="tl">' + recent.map(tlItem).join('') + '</div></div>' : '<div class="card">' + empty('log', 'ستظهر هنا أعمال Claude وتقاريره أولًا بأول.') + '</div>';
   return h;
@@ -221,25 +226,25 @@ function viewOrders() {
 }
 function viewMoney() {
   var s = stats(), pays = ITEMS.filter(function (x) { return x.k === 'pay'; });
-  var claimed = sum(function (x) { return isClaim(x); }), wait = sum(function (x) { return x.k === 'pay' && x.st === 'wait'; }), got = s.total, tot = claimed + wait + got || 1;
+  var probs = pays.filter(isProb), lost = probs.reduce(function (t, x) { return t + (isShort(x) ? x.due - (Number(x.amt) || 0) : Number(x.amt) || 0); }, 0), wait = sum(function (x) { return x.k === 'pay' && x.st === 'wait'; }), got = s.total, tot = wait + got || 1;
   var ms = monthStart(), pm = new Date(ms); pm.setMonth(pm.getMonth() - 1);
   var gots = pays.filter(function (x) { return x.st === 'got'; });
   var prev = sum(function (x) { var t = x.ansAt || x.ut || x.at; return x.k === 'pay' && x.st === 'got' && t >= pm.getTime() && t < ms; });
   var h = '<h2 class="sec" style="margin-top:4px">الأرباح</h2><div class="card"><div class="big3">' +
     '<div><div class="n">' + num(s.month) + '</div><div class="l">هذا الشهر (ر.ع)</div></div><div><div class="n">' + num(prev) + '</div><div class="l">الشهر الماضي</div></div><div><div class="n">' + gots.length + '</div><div class="l">عدد التحويلات</div></div></div></div><div class="card"><div class="big3">' +
     '<div><div class="n" style="color:var(--ok)">' + num(got) + '</div><div class="l">كل ما وصل (ر.ع)</div></div>' +
-    '<div><div class="n" style="color:var(--gold2)">' + num(claimed) + '</div><div class="l">يحتاج تأكيدك</div></div>' +
+    '<div><div class="n" style="color:var(--gold2)">' + num(lost) + '</div><div class="l">ناقص أو راجع</div></div>' +
     '<div><div class="n" style="color:var(--mute)">' + num(wait) + '</div><div class="l">منتظر</div></div></div>' +
-    '<div class="moneybar"><i style="width:' + (got / tot * 100) + '%;background:var(--ok)"></i><i style="width:' + (claimed / tot * 100) + '%;background:var(--gold)"></i><i style="width:' + (wait / tot * 100) + '%;background:var(--mute);opacity:.4"></i></div>' +
-    '<div class="legend"><span><b style="background:var(--ok)"></b>وصل</span><span><b style="background:var(--gold)"></b>تقول إنها حوّلت</span><span><b style="background:var(--mute);opacity:.4"></b>لم تحوّل بعد</span></div>' +
+    '<div class="moneybar"><i style="width:' + (got / tot * 100) + '%;background:var(--ok)"></i><i style="width:' + (wait / tot * 100) + '%;background:var(--mute);opacity:.4"></i></div>' +
+    '<div class="legend"><span><b style="background:var(--ok)"></b>وصل</span><span><b style="background:var(--mute);opacity:.4"></b>لم تحوّل بعد</span></div>' +
     chart(pays) + '</div>';
-  var sec = [['claimed', 'تحتاج تأكيدك'], ['wait', 'منتظرة'], ['got', 'وصلت'], ['no', 'لم تصل']];
+  var sec = [['prob', 'ناقصة أو راجعة'], ['wait', 'منتظرة'], ['got', 'وصلت'], ['back', 'تحويلات راجعة'], ['no', 'لم تصل']];
   sec.forEach(function (g) {
-    var l = pays.filter(function (x) { return x.st === g[0]; });
+    var l = pays.filter(function (x) { return g[0] === 'prob' ? isProb(x) : x.st === g[0] && !isProb(x); });
     if (!l.length) return;
-    h += '<h2 class="sec">' + g[1] + '<span class="cnt">' + l.length + '</span></h2>' + l.map(function (x) { return g[0] === 'claimed' ? claimCard(x) : rowCard(x); }).join('');
+    h += '<h2 class="sec">' + g[1] + '<span class="cnt">' + l.length + '</span></h2>' + l.map(function (x) { return g[0] === 'prob' ? probCard(x) : rowCard(x); }).join('');
   });
-  if (!pays.length) h += '<div class="card">' + empty('pay', 'لم يُسجَّل أي مبلغ بعد. يسجّل Claude كل مبلغ تتفق عليه زبونة، وتؤكد أنت وصوله.') + '</div>';
+  if (!pays.length) h += '<div class="card">' + empty('pay', 'لم يُسجَّل أي مبلغ بعد. يسجّل Claude كل مبلغ تتفق عليه زبونة، ويحتسبه واصلًا حين ترسل الإيصال.') + '</div>';
   h += '<button class="btn b-ghost" style="width:100%;margin-top:8px" data-act="addpay">' + ic('plus') + 'سجّل مبلغًا وصلك</button>';
   return h;
 }
@@ -291,7 +296,7 @@ function viewWa() {
     '<div><div class="n" style="color:var(--ok)">' + today.length + '</div><div class="l">أنجزته اليوم</div></div>' +
     '<div><div class="n">' + sent.length + '</div><div class="l">ننتظر ردهن</div></div></div>' +
     '<div class="wchk">' + ic('log') + (CFG.check ? 'آخر فحص للواتساب ' + ago(CFG.check) : 'لم يُسجَّل فحص للواتساب بعد') + '</div></div>';
-  h += '<h2 class="sec">يحتاج تدخلك' + (w.length ? '<span class="cnt">' + w.length + '</span>' : '') + '</h2>' + (w.length ? w.map(function (x) { return isClaim(x) ? claimCard(x) : askCard(x); }).join('') : '<div class="card okc">' + ic('check') + 'لا شيء يحتاجك الآن</div>');
+  h += '<h2 class="sec">يحتاج تدخلك' + (w.length ? '<span class="cnt">' + w.length + '</span>' : '') + '</h2>' + (w.length ? w.map(function (x) { return isProb(x) ? probCard(x) : askCard(x); }).join('') : '<div class="card okc">' + ic('check') + 'لا شيء يحتاجك الآن</div>');
   h += '<h2 class="sec">ما أنجزته<button class="more" data-go="log">السجل كاملًا</button></h2>';
   if (!acts.length) h += '<div class="card">' + empty('act', 'يظهر هنا كل رد أو رابط أو مهمة ينجزها Claude.') + '</div>';
   else { var last = ''; h += '<div class="card wl">' + acts.slice(0, 25).map(function (x) { var d = dayLabel(x.at), o = d !== last ? '<div class="day">' + d + '</div>' : ''; last = d; return o + row(x, clock(x.at) + (x.b ? ' · ' + esc(x.b.length > 90 ? x.b.slice(0, 90) + '…' : x.b) : '')); }).join('') + '</div>'; }
@@ -322,7 +327,7 @@ function logList(list, q) {
 /* ---------- العرض ---------- */
 function shell() {
   var s = stats();
-  var tabs = [['home', 'الرئيسية', 'home', 0], ['chat', 'الرسائل', 'chat', 0], ['orders', 'المهام', 'order', 0], ['money', 'الأرباح', 'pay', s.wait && ITEMS.some(isClaim) ? ITEMS.filter(isClaim).length : 0], ['wa', 'واتساب', 'wa', s.wait]];
+  var tabs = [['home', 'الرئيسية', 'home', 0], ['chat', 'الرسائل', 'chat', 0], ['orders', 'المهام', 'order', 0], ['money', 'الأرباح', 'pay', ITEMS.filter(isProb).length], ['wa', 'واتساب', 'wa', s.wait]];
   var perm = 'Notification' in window ? Notification.permission : 'denied';
   return (navigator.onLine ? '' : '<div class="offline">لا اتصال الآن، تعرض آخر نسخة محفوظة</div>') +
     '<header class="top"><div class="mark"></div><div class="grow"><h1>الديوان</h1><div class="sub">' + new Date().toLocaleDateString('ar', {weekday: 'long', day: 'numeric', month: 'long'}) + '</div></div>' +
@@ -389,7 +394,7 @@ document.addEventListener('click', function (e) {
     if (t.value.trim()) { var v = t.value; delete drafts[c2.dataset.id]; t.value = ''; b.disabled = true; answer(c2.dataset.id, v); }
     return;
   }
-  if ((b = e.target.closest('[data-pay]'))) { var c3 = b.closest('[data-id]'); confirmPay(c3.dataset.id, b.dataset.pay === '1'); return; }
+  if ((b = e.target.closest('[data-ack]'))) { var c3 = find(b.closest('[data-id]').dataset.id); buzz(); upd(c3.id, c3.st === 'got' ? {ack: true, ansAt: gotAt(c3)} : {ack: true}); return; }
   if ((b = e.target.closest('[data-open]'))) { if (e.target.closest('a')) return; openItem(b.dataset.open); return; }
   if ((b = e.target.closest('[data-act]'))) {
     var a = b.dataset.act;
@@ -430,13 +435,13 @@ function openItem(id) {
     h += '<div class="fld"><span>غيّر حالة الطلب</span><div class="chips" style="margin:0">' + Object.keys(ST.order).map(function (k) { return '<button class="chip' + (x.st === k ? ' on' : '') + '" data-ost="' + k + '">' + ST.order[k] + '</button>'; }).join('') + '</div></div>';
   }
   if (x.k === 'pay' && x.st !== 'got') h += '<div class="btns"><button class="btn b-ok" data-pst="got">' + ic('check') + 'وصل</button>' + (x.st !== 'no' ? '<button class="btn b-bad" data-pst="no">لم يصل</button>' : '') + '</div>';
-  if (x.k === 'pay' && x.st === 'got' && x.ansBy === 'issa') h += '<div class="btns"><button class="btn b-ghost" data-pst="claimed">تراجع عن «وصل»</button></div>';
+  if (x.k === 'pay' && x.st === 'got') h += '<div class="btns"><button class="btn b-ghost" data-pst="no">لم يصل فعلًا</button></div>';
   if (x.k !== 'cmd') h += '<div class="fld"><span>' + (isOpenAsk(x) ? 'ردك' : 'ملاحظة أو تعليمات حول هذا') + '</span><div class="reply" style="margin:0"><textarea rows="2" placeholder="اكتب هنا…"></textarea><button class="send" disabled>' + ic('send') + '</button></div></div>';
   sheet(h, function (sh, close) {
     sh.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
     sh.addEventListener('click', function (e) {
       var b = e.target.closest('[data-ost]'); if (b) { upd(x.id, {st: b.dataset.ost, seen: false, ansBy: 'issa', ansAt: Date.now()}).then(function () { toast('تغيّرت حالة الطلب إلى <b>' + ST.order[b.dataset.ost] + '</b>'); }); close(); return; }
-      b = e.target.closest('[data-pst]'); if (b) { if (b.dataset.pst === 'claimed') upd(x.id, {st: 'claimed', seen: false}); else confirmPay(x.id, b.dataset.pst === 'got'); close(); return; }
+      b = e.target.closest('[data-pst]'); if (b) { confirmPay(x.id, b.dataset.pst === 'got'); close(); return; }
       b = e.target.closest('.send'); if (b) {
         var v = sh.querySelector('textarea').value.trim(); if (!v) return;
         if (isOpenAsk(x)) answer(x.id, v);
@@ -589,6 +594,7 @@ function listen() {
   function put(snap) { snap.forEach(function (d) { var x = d.data(); x.id = d.id; map[d.id] = x; }); }
   function show() {
     ITEMS = Object.keys(map).map(function (k) { return map[k]; });
+    ITEMS.forEach(function (x) { if (x.k === 'pay' && x.st === 'claimed') x.st = 'got'; });
     ITEMS.sort(function (a, b) { return (b.ut || b.at || 0) - (a.ut || a.at || 0); });
     READY = true; render(); tryOpen();
   }
