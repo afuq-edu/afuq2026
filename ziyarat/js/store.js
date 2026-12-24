@@ -119,11 +119,11 @@ var Store = (function(){
     var P = firebase.auth.Auth.Persistence;
     return main.auth().setPersistence(remember ? P.LOCAL : P.SESSION)
       .then(function(){ return main.auth().signInWithEmailAndPassword((who==='admin'?'admin':one(who).em)+DOM, digits(code)); })
-      .then(function(r){ return enter(r.user); });
+      .then(function(r){ S.tmpCode = digits(code); return enter(r.user); });
   }
   function logout(){
     Object.keys(S.boxes).forEach(function(k){ if (S.boxes[k].stop) S.boxes[k].stop(); clearTimeout(S.boxes[k].kt); });
-    S.boxes = {}; S.me = null; localStorage.removeItem('zyr_me');
+    S.boxes = {}; S.me = null; S.tmpCode = ''; localStorage.removeItem('zyr_me');
     if (DEMO) { emit('out'); return Promise.resolve(); }
     return main.auth().signOut().then(wipeBoxes).then(function(){ emit('out'); });
   }
@@ -138,7 +138,7 @@ var Store = (function(){
   /* الرمز الجديد = حساب جديد يرث الصندوق نفسه، فلا يلزم معرفة الرمز القديم */
   function saveStaff(p, code){
     var cur = p.sid && one(p.sid), sid = p.sid || 's'+rid(9);
-    var v = {name:p.name, title:p.title, photo:p.photo||'', adm:!!p.adm, ord:p.ord!=null?p.ord:(cur&&cur.ord!=null?cur.ord:(S.door||[]).length), lead:!!p.lead};
+    var v = {name:p.name, title:p.title, photo:p.photo||'', adm:!!p.adm, ord:p.ord!=null?p.ord:(cur&&cur.ord!=null?cur.ord:(S.door||[]).length), lead:!!p.lead, tmp:code?true:!!(cur&&cur.tmp)};
     if (DEMO) { if (cur) Object.assign(cur, v); else S.door.push(Object.assign({sid:sid},v)); emit('door'); return Promise.resolve(sid); }
     var em = cur && !code ? cur.em : 's'+rid(11);
     return (cur && !code ? Promise.resolve(cur.uid) : newAccount(em, code)).then(function(uid){
@@ -160,11 +160,17 @@ var Store = (function(){
     var u = main.auth().currentUser;
     return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, digits(old))).then(function(){ return u.updatePassword(digits(nw)); });
   }
+  /* الدخول الأول برمز الإدارة المؤقت: تختار رمزها، فلا يعرفه بعدها أحد */
+  function pickCode(nw){
+    nw = digits(nw); if (nw === S.tmpCode) return Promise.reject({msg:'اختاري رمزًا غير الرمز المؤقت.'});
+    return main.auth().currentUser.updatePassword(nw).then(function(){ return db(main).collection('zyr_door').doc(S.me.sid).update({tmp:false}); })
+      .then(function(){ var d = one(S.me.sid); if (d) d.tmp = false; return kset('door', S.door); });
+  }
   function changeDoor(old, nw){
     if (DEMO) return Promise.resolve();
     var a = mk('dr'+Date.now());
     return a.auth().setPersistence('none').then(function(){ return a.auth().signInWithEmailAndPassword('door'+DOM, digits(old)); }).then(function(r){ return r.user.updatePassword(digits(nw)); }).then(function(){ a.delete(); }, function(e){ a.delete(); throw e; });
   }
   return {S:S, start:start, openDoor:openDoor, login:login, logout:logout, box:box, put:put, flush:flush, pending:pending, one:one, rid:rid, digits:digits, thisYear:thisYear,
-    saveStaff:saveStaff, dropStaff:dropStaff, savePhoto:savePhoto, saveCfg:saveCfg, changeCode:changeCode, changeDoor:changeDoor};
+    saveStaff:saveStaff, dropStaff:dropStaff, savePhoto:savePhoto, saveCfg:saveCfg, changeCode:changeCode, pickCode:pickCode, changeDoor:changeDoor};
 })();
