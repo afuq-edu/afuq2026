@@ -478,14 +478,8 @@ function paySheet() {
     });
   });
 }
-/* الشاشة الكاملة: مفعّلة تلقائيًا في التطبيق المثبت مع أول لمسة، وتُوقف من الإعدادات */
-function installed() { return matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && !document.fullscreenElement || !!navigator.standalone || sessionStorage.wadInst === '1'; }
-function goFull() { var d = document.documentElement; if (d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({navigationUI: 'hide'}).catch(function () {}); }
-if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) sessionStorage.wadInst = '1';
-document.addEventListener('click', function (e) {
-  if (e.target.closest && e.target.closest('[data-s=full]')) return;
-  if (localStorage.wadFull === '1' || (localStorage.wadFull !== '0' && installed())) goFull();
-}, true);
+/* الشاشة الكاملة من manifest وحده: طلبها من الصفحة (requestFullscreen) يُظهر رسالة النظام عن الخروج منها كل مرة */
+function installed() { return matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || !!navigator.standalone; }
 function settingsSheet() {
   var perm = 'Notification' in window ? Notification.permission : 'unsupported';
   var standalone = installed();
@@ -496,7 +490,6 @@ function settingsSheet() {
     (perm === 'granted' && localStorage.wadSub ? '<button class="btn b-ghost" data-s="test">تجربة</button>' : '<button class="btn b-gold" data-s="push">تفعيل</button>') + '</div>' +
     '<div class="setrow"><div class="grow"><b>التثبيت على الهاتف</b><div class="s">' + (standalone ? 'مثبّت ✓' : ios ? 'من Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»' : 'ليفتح كتطبيق وتصل الإشعارات والتطبيق مغلق') + '</div></div>' +
     (!standalone && installEvt ? '<button class="btn b-gold" data-s="install">' + ic('dl') + 'تثبيت</button>' : '') + '</div>' +
-    (document.documentElement.requestFullscreen ? '<div class="setrow"><div class="grow"><b>شاشة كاملة</b><div class="s">تخفي شريط الهاتف العلوي وأزراره</div></div><button class="btn b-ghost" data-s="full">' + (document.fullscreenElement ? 'إيقاف' : 'تشغيل') + '</button></div>' : '') +
     '<div class="setrow"><div class="grow"><b>الوضع الليلي</b></div><button class="btn b-ghost" data-s="theme">' + (dark ? 'نهاري' : 'ليلي') + '</button></div>' +
     '<div class="setrow"><div class="grow"><b>الحساب</b><div class="s">' + esc(auth.currentUser.email) + '</div></div><button class="btn b-bad" data-s="out">خروج</button></div>' +
     '</div><div class="meta" style="justify-content:center;margin-top:8px">الديوان · نسخة 1 · ' + ITEMS.length + ' سجلًا</div>', function (sh, close) {
@@ -505,7 +498,6 @@ function settingsSheet() {
       if (s === 'push') { enablePush(true); close(); }
       if (s === 'test') { testLocal(); }
       if (s === 'install') { doInstall(); close(); }
-      if (s === 'full') { if (document.fullscreenElement) { localStorage.wadFull = '0'; document.exitFullscreen(); } else { localStorage.wadFull = '1'; goFull(); } close(); }
       if (s === 'theme') { setTheme(dark ? 'light' : 'dark'); close(); }
       if (s === 'out') { if (confirm('تسجيل الخروج من هذا الهاتف؟')) { close(); logout(); } }
     });
