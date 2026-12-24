@@ -266,7 +266,7 @@ function numsRow(x) {
 /* المحادثة بين عيسى وClaude: تعليماته يمينًا، ورسائل Claude وأسئلته وتقاريره يسارًا */
 function viewChat() {
   var l = ITEMS.filter(function (x) { return ['cmd', 'note', 'report', 'ask'].indexOf(x.k) >= 0; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-150);
-  var h = '<div class="hint">يفحص Claude رسائلك كل دقيقتين تقريبًا ما دام الماك شغالًا، ويصلك رده بإشعار.</div>', last = '';
+  var h = '<div class="hint">يفحص Claude رسائلك كل بضع دقائق ما دام الماك شغالًا، ويصلك رده بإشعار.</div>', last = '';
   if (!l.length) h += empty('chat', 'اكتب أول رسالة لـ Claude: سؤال أو مهمة أو تعليمات للرد على الزبونات.');
   l.forEach(function (x) {
     var d = dayLabel(x.at); if (d !== last) { h += '<div class="chatday">' + d + '</div>'; last = d; }
