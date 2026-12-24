@@ -1,3 +1,3 @@
 /* منصة مقفلة: الملفات مشفّرة ويفكها هذا العامل على جهاز المعلمة بعد إدخال كلمة المرور. */
-self.LOCK={slug:'sabr',v:'sabr-lde846779d3',pub:['sw.js','lock.json','manifest.webmanifest']};
+self.LOCK={slug:'sabr',v:'sabr-lac0d5e8ddb',pub:['sw.js','lock.json','manifest.webmanifest']};
 importScripts('../lock/lock-sw.js');
