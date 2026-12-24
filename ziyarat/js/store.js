@@ -7,7 +7,7 @@ var Store = (function(){
   var EMU = Q.get('emu') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var DOM = '@zyarat.ofuq.team', OVERLAP = 120000;
   if (EMU) FB = Object.assign({}, FB, {projectId:'demo-ziyarat'});
-  var S = {demo:DEMO, door:null, cfg:{}, me:null, boxes:{}, sync:'idle', remember:false}, cb = function(){};
+  var S = {demo:DEMO, door:null, cfg:{}, me:null, list:[], boxes:{}, sync:'idle', remember:false}, cb = function(){};
   var main, doorApp, stopDoor = [], timers = {};
 
   function digits(s){ return String(s||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).trim(); }
@@ -99,7 +99,7 @@ var Store = (function(){
     addEventListener('online', function(){ S.sync='wait'; emit('sync'); }); addEventListener('offline', function(){ S.sync='off'; emit('sync'); });
     return Promise.all([new Promise(function(ok){ var u=doorApp.auth().onAuthStateChanged(function(x){u();ok(x)}) }), new Promise(function(ok){ var u=main.auth().onAuthStateChanged(function(x){u();ok(x)}) })])
       .then(function(r){ if (!r[0]) return r; watchDoor(); return Promise.all([kget('door'),kget('cfg')]).then(function(c){ if (!S.door && c[0]) S.door = c[0]; if (c[1] && !S.cfg.school) S.cfg = c[1]; return r; }); })
-      .then(function(r){ if (r[1]) { S.remember = localStorage.getItem('zyr_keep')==='1'; return enter(r[1]).catch(function(e){ if (e && e.code !== 'unavailable') return logout(); }); } return wipeBoxes(); });
+      .then(function(r){ if (r[1]) { S.remember = localStorage.getItem('zyr_keep')==='1'; return enter(r[1]).then(watchList).catch(function(e){ if (e && e.code !== 'unavailable') return logout(); }); } return wipeBoxes(); });
   }
   function openDoor(code){
     if (DEMO) return Promise.resolve();
@@ -111,19 +111,29 @@ var Store = (function(){
     if (c) { c = JSON.parse(c); if (c.uid === user.uid) { S.me = c; box(c.sid); db(main).collection('zyr_users').doc(user.uid).get().then(function(d){ if (!d.exists) return logout(); setMe(user,d); emit('box'); },function(){}); return Promise.resolve(); } }
     return db(main).collection('zyr_users').doc(user.uid).get().then(function(d){ if (!d.exists) throw {code:'gone'}; setMe(user,d); box(S.me.sid); });
   }
+  /* قائمة معلمات المدرسة: سجل واحد، يُحفظ على جهاز صاحبته ليعمل بلا إنترنت */
+  var stopList;
+  function watchList(){
+    if (DEMO) { S.list = Demo.list; return; }
+    if (stopList) stopList(); var me = S.me;
+    if (S.remember) kget('box:~list').then(function(l){ if (l && S.me === me && !S.list.length) { S.list = l; emit('list'); } });
+    stopList = db(main).collection('zyr_cfg').doc('teachers').onSnapshot(function(d){ if (d.metadata.fromCache && !d.exists) return; S.list = (d.data()||{}).l || []; if (S.remember) kset('box:~list', S.list); emit('list'); }, function(e){ console.warn('list', e.code); });
+  }
+  function saveList(l){ if (DEMO) { S.list = Demo.list = l; return Promise.resolve(); } return db(main).collection('zyr_cfg').doc('teachers').set({l:l}).then(function(){ S.list = l; }); }
   function setMe(u,d){ var v=d.data(); S.me={uid:u.uid, sid:v.sid, adm:!!v.adm}; if (S.remember) localStorage.setItem('zyr_me', JSON.stringify(S.me)); }
   function rootDoor(){ var keep = doorApp; doorApp = main; watchDoor(); doorApp = keep; }
   function login(who, code, remember){
-    if (DEMO) { if (digits(code) !== Demo.code) return Promise.reject({code:'auth/wrong-password'}); S.me = who==='admin' ? {uid:'r',sid:null,adm:true,root:true} : Demo.user(who); if (S.me.sid) box(S.me.sid); return Promise.resolve(); }
+    if (DEMO) { if (digits(code) !== Demo.code) return Promise.reject({code:'auth/wrong-password'}); S.me = who==='admin' ? {uid:'r',sid:null,adm:true,root:true} : Demo.user(who); if (S.me.sid) box(S.me.sid); watchList(); return Promise.resolve(); }
     S.remember = !!remember; localStorage.setItem('zyr_keep', remember?'1':'0');
     var P = firebase.auth.Auth.Persistence;
     return main.auth().setPersistence(remember ? P.LOCAL : P.SESSION)
       .then(function(){ return main.auth().signInWithEmailAndPassword((who==='admin'?'admin':one(who).em)+DOM, digits(code)); })
-      .then(function(r){ S.tmpCode = digits(code); return enter(r.user); });
+      .then(function(r){ S.tmpCode = digits(code); return enter(r.user); }).then(watchList);
   }
   function logout(){
     Object.keys(S.boxes).forEach(function(k){ if (S.boxes[k].stop) S.boxes[k].stop(); clearTimeout(S.boxes[k].kt); });
-    S.boxes = {}; S.me = null; S.tmpCode = ''; localStorage.removeItem('zyr_me');
+    if (stopList) { stopList(); stopList = null; }
+    S.boxes = {}; S.me = null; S.tmpCode = ''; S.list = []; localStorage.removeItem('zyr_me');
     if (DEMO) { emit('out'); return Promise.resolve(); }
     return main.auth().signOut().then(wipeBoxes).then(function(){ emit('out'); });
   }
@@ -172,5 +182,5 @@ var Store = (function(){
     return a.auth().setPersistence('none').then(function(){ return a.auth().signInWithEmailAndPassword('door'+DOM, digits(old)); }).then(function(r){ return r.user.updatePassword(digits(nw)); }).then(function(){ a.delete(); }, function(e){ a.delete(); throw e; });
   }
   return {S:S, start:start, openDoor:openDoor, login:login, logout:logout, box:box, put:put, flush:flush, pending:pending, one:one, rid:rid, digits:digits, thisYear:thisYear,
-    saveStaff:saveStaff, dropStaff:dropStaff, savePhoto:savePhoto, saveCfg:saveCfg, changeCode:changeCode, pickCode:pickCode, changeDoor:changeDoor};
+    saveStaff:saveStaff, dropStaff:dropStaff, savePhoto:savePhoto, saveCfg:saveCfg, saveList:saveList, changeCode:changeCode, pickCode:pickCode, changeDoor:changeDoor};
 })();

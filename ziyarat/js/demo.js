@@ -15,6 +15,7 @@ var Demo = (function(){
     d3:[['أ. مريم الشقصية','لغة عربية','1/1، 1/2'],['أ. زهرة العبرية','لغة عربية','2/1، 2/3'],['أ. خلود الحارثية','تربية إسلامية','3/1'],['أ. أسماء الغافرية','لغة عربية','4/2']]
     , d5:[['أ. بشرى اللواتية','لغة إنجليزية','1/3، 2/1'],['أ. ريم المقبالية','لغة إنجليزية','3/2'],['أ. وفاء البلوشية','لغة إنجليزية','4/1']]
   };
+  var list = ['مريم الشقصية','زهرة العبرية','خلود الحارثية','أسماء الغافرية','بشرى اللواتية','ريم المقبالية','وفاء البلوشية','ثريا الجابرية','منال الفارسية','جواهر الريامية','ابتسام السيابية','إيمان الكلبانية','آمنة الهاشمية','بدرية الرواحية','حليمة المعولية','رقية البوسعيدية','سارة الزدجالية','شيخة العامرية','عزة النبهانية','فاطمة الجهورية','ليلى الخروصية','ميمونة التوبية','نوال الحبسية','هاجر الشكيلية'].map(function(n){ return {n:'أ. '+n}; });
   var box = function(sid){
     var R = {}, team = T[sid] || (sid==='d1'||sid==='d2' ? [['أ. نورة الكندية','مجال أول','معلمة أولى'],['أ. أمل السعدية','مجال ثاني','معلمة أولى'],['أ. رحمة الهنائية','لغة إنجليزية','معلمة أولى']] : [['أ. ثريا الجابرية','رياضيات','2/2'],['أ. منال الفارسية','علوم','3/3'],['أ. جواهر الريامية','رياضيات','4/1']]);
     var lead = sid==='d1'||sid==='d2', n = 0;
@@ -38,5 +39,5 @@ var Demo = (function(){
   function load(sid){ if (mem[sid]) return mem[sid]; try { mem[sid] = JSON.parse(localStorage.getItem(K+sid)); } catch(e){} return mem[sid] = mem[sid] || box(sid); }
   function save(sid, r){ try { localStorage.setItem(K+sid, JSON.stringify(r)); } catch(e){} }
   function reset(){ mem = {}; door.forEach(function(d){ localStorage.removeItem(K+d.sid); }); }
-  return {code:code, load:load, save:save, reset:reset, cfg:cfg, door:door, box:box, user:function(sid){ var d=door.filter(function(x){return x.sid===sid})[0]; return {uid:d.uid, sid:sid, adm:!!d.adm}; }};
+  return {code:code, load:load, save:save, reset:reset, cfg:cfg, door:door, list:list, box:box, user:function(sid){ var d=door.filter(function(x){return x.sid===sid})[0]; return {uid:d.uid, sid:sid, adm:!!d.adm}; }};
 })();
