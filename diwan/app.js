@@ -109,7 +109,7 @@ function stats() {
 
 /* ---------- الكتابة ---------- */
 function upd(id, data) {
-  data.ut = Date.now();
+  data.ut = data.mt = Date.now();
   return db.collection('wad_items').doc(id).update(data).catch(function (e) { toast('تعذّر الحفظ: ' + esc(e.message)); throw e; });
 }
 function answer(id, text) {
@@ -126,11 +126,11 @@ function confirmPay(id, ok) {
 }
 function addCmd(t, b) {
   var now = Date.now();
-  return db.collection('wad_items').add({k: 'cmd', t: t, b: b || '', st: 'open', at: now, ut: now, by: 'issa', seen: false}).then(function () { if (TAB !== 'chat') toast('أُرسلت إلى Claude، وتجد رده في الرسائل'); });
+  return db.collection('wad_items').add({k: 'cmd', t: t, b: b || '', st: 'open', at: now, ut: now, mt: now, by: 'issa', seen: false}).then(function () { if (TAB !== 'chat') toast('أُرسلت إلى Claude، وتجد رده في الرسائل'); });
 }
 function addPay(d) {
   var now = Date.now();
-  return db.collection('wad_items').add({k: 'pay', t: d.t || 'مبلغ مستلم', who: d.who || '', plat: '', amt: Number(d.amt) || 0, st: 'got', at: now, ut: now, ansAt: now, by: 'issa', ansBy: 'issa', seen: false});
+  return db.collection('wad_items').add({k: 'pay', t: d.t || 'مبلغ مستلم', who: d.who || '', plat: '', amt: Number(d.amt) || 0, st: 'got', at: now, ut: now, mt: now, ansAt: now, by: 'issa', ansBy: 'issa', seen: false});
 }
 
 /* ---------- المكوّنات ---------- */
@@ -165,8 +165,9 @@ function rowCard(x, extra) {
     '<div style="flex:1;min-width:0"><div class="ttl">' + esc(x.t) + '</div>' + meta(x) + '</div>' + right + '</div>' +
     (x.k === 'pay' ? '<div style="margin-top:6px">' + pill(x) + '</div>' : '') +
     (x.ans && x.k !== 'pay' ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك: ' : 'Claude: ') + '</b>' + esc(x.ans) + '</div>' : '') +
-    readMark(x) + (extra || '') + '</div>';
+    repLine(x) + readMark(x) + (extra || '') + '</div>';
 }
+function repLine(x) { return x.rep ? '<div class="ans"><b>Claude: </b>' + esc(x.rep) + '</div>' : ''; }
 function readMark(x) {
   if (x.ansBy !== 'issa' && !(x.k === 'cmd' && x.st === 'open')) return '';
   if (x.k === 'cmd' && x.st === 'done') return '';
@@ -275,6 +276,7 @@ function viewChat() {
       '<div class="bt">' + linkify(full) + '</div>' + (!mine && x.b ? '<div class="bb clamp">' + linkify(x.b) + '</div>' : '') + numsRow(x) +
       '<div class="bm">' + clock(x.at) + (mine ? ' · ' + (x.st === 'done' ? 'نُفذت ✓✓' : x.seen ? 'قرأها Claude ✓' : 'أُرسلت') : isOpenAsk(x) ? ' · اضغط للرد' : '') + '</div></div>';
     if (x.ans) h += '<div class="bub ' + (x.ansBy === 'issa' ? 'me' : 'cl') + '" data-open="' + esc(x.id) + '"><small>ردًا على: ' + esc(x.t.slice(0, 50)) + '</small><div class="bt">' + linkify(x.ans) + '</div><div class="bm">' + clock(x.ansAt || x.ut) + '</div></div>';
+    if (x.rep) h += '<div class="bub cl" data-open="' + esc(x.id) + '"><small>Claude · ردًا على: ' + esc(x.t.slice(0, 50)) + '</small><div class="bt">' + linkify(x.rep) + '</div><div class="bm">' + clock(x.repAt || x.ut) + '</div></div>';
   });
   return h + '<div class="composer" data-id="__chat"><div class="reply"><textarea rows="1" placeholder="اكتب لـ Claude…" aria-label="رسالة إلى Claude"></textarea><button class="send" aria-label="إرسال" disabled>' + ic('send') + '</button></div></div>';
 }
@@ -329,7 +331,7 @@ function shell() {
     '<main id="main"></main>' +
     '<nav class="tabs">' + tabs.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (TAB === t[0] ? 'on' : '') + '">' + ic(t[2]) + t[1] + (t[3] ? '<span class="badge">' + t[3] + '</span>' : '') + '</button>'; }).join('') + '</nav>';
 }
-var CFG = {}, unsubCfg = null, holdOpen = false;
+var listenGen = 0, CFG = {}, unsubCfg = null, holdOpen = false;
 document.addEventListener('toggle', function (e) { if (e.target.matches && e.target.matches('details.wl')) holdOpen = e.target.open; }, true);
 var drafts = {}, lastTab = '', chatN = 0, pendingOpen = '';
 function render() {
@@ -422,7 +424,7 @@ function openItem(id) {
     '<div style="margin-top:8px;display:flex;gap:8px;align-items:center">' + pill(x) + (x.amt != null && x.amt !== '' ? money(x.amt) : '') + '</div>' +
     (x.b ? '<div class="body">' + linkify(x.b) + '</div>' : '') +
     (safeUrl(x.link) ? '<div style="margin-top:8px"><a href="' + safeUrl(x.link) + '" target="_blank" rel="noopener">فتح الرابط</a></div>' : '') +
-    (x.ans ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك' : 'Claude') + ' (' + ago(x.ansAt) + '): </b>' + esc(x.ans) + '</div>' : '') +
+    (x.ans ? '<div class="ans"><b>' + (x.ansBy === 'issa' ? 'ردك' : 'Claude') + ' (' + ago(x.ansAt) + '): </b>' + esc(x.ans) + '</div>' : '') + repLine(x) +
     '</div>';
   if (x.k === 'order') {
     h += '<div class="fld"><span>غيّر حالة الطلب</span><div class="chips" style="margin:0">' + Object.keys(ST.order).map(function (k) { return '<button class="chip' + (x.st === k ? ' on' : '') + '" data-ost="' + k + '">' + ST.order[k] + '</button>'; }).join('') + '</div></div>';
@@ -508,7 +510,7 @@ function logout() {
   var id = localStorage.wadSub, sw = navigator.serviceWorker;
   Promise.resolve(id && db.collection('wad_subs').doc(id).delete()).catch(function () {}).then(function () {
     return sw && sw.ready.then(function (r) { return r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); });
-  }).catch(function () {}).then(function () { localStorage.removeItem('wadSub'); if (unsub) { unsub(); unsub = null; } if (unsubCfg) { unsubCfg(); unsubCfg = null; } return auth.signOut(); })
+  }).catch(function () {}).then(function () { localStorage.removeItem('wadSub'); localStorage.removeItem('wadSync'); listenGen++; if (unsub) { unsub(); unsub = null; } if (unsubCfg) { unsubCfg(); unsubCfg = null; } return auth.signOut(); })
     .then(function () { return db.terminate(); }).then(function () { return db.clearPersistence(); }).catch(function () {}).then(function () { location.reload(); });
 }
 function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.wadTheme = t; document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0C1F2B' : '#173F55'; }
@@ -580,15 +582,38 @@ function listen() {
   if (unsub) unsub();
   if (unsubCfg) unsubCfg();
   unsubCfg = db.collection('wad_cfg').doc('main').onSnapshot(function (d) { CFG = d.data() || {}; if (TAB === 'wa') render(); }, function () {});
-  unsub = db.collection('wad_items').orderBy('at', 'desc').limit(1500).onSnapshot({includeMetadataChanges: false}, function (snap) {
-    notifyNew(snap.docChanges());
-    ITEMS = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
+  /* الحصة اليومية محدودة: القراءة الكاملة مرة كل يوم، وبعدها النسخة المحفوظة على الهاتف + ما تغيّر فقط (mt) */
+  var col = db.collection('wad_items'), st = {}, map = {}, gen = ++listenGen;
+  try { st = JSON.parse(localStorage.wadSync || '{}'); } catch (e) {}
+  var full = !st.mt || Date.now() - (st.full || 0) > 864e5;
+  function put(snap) { snap.forEach(function (d) { var x = d.data(); x.id = d.id; map[d.id] = x; }); }
+  function show() {
+    ITEMS = Object.keys(map).map(function (k) { return map[k]; });
     ITEMS.sort(function (a, b) { return (b.ut || b.at || 0) - (a.ut || a.at || 0); });
-    READY = true; seenIds = true; render(); tryOpen();
-  }, function (e) {
-    console.warn(e); READY = true; render();
-    if (String(e.code).indexOf('permission') >= 0) toast('لا صلاحية لقراءة البيانات بعد (القواعد لم تُنشر)', 6000);
-  });
+    READY = true; render(); tryOpen();
+  }
+  function save(isFull) {
+    var mt = st.mt || 0; ITEMS.forEach(function (x) { mt = Math.max(mt, x.mt || x.ut || 0); });
+    st = {mt: Math.min(mt, Date.now()), n: ITEMS.length, full: isFull ? Date.now() : st.full}; localStorage.wadSync = JSON.stringify(st);
+  }
+  function fail(e) {
+    if (gen !== listenGen) return;
+    console.warn(e); READY = true; render(); var c = String(e.code);
+    if (c.indexOf('permission') >= 0) return toast('لا صلاحية لقراءة البيانات', 6000);
+    if (c.indexOf('exhausted') >= 0) toast('المزامنة متوقفة مؤقتًا لنفاد حصة اليوم. المعروض آخر نسخة محفوظة.', 8000);
+    setTimeout(function () { if (gen === listenGen && auth.currentUser) listen(); }, 10 * 60000);
+  }
+  function follow() {
+    if (gen !== listenGen) return;
+    unsub = col.where('mt', '>', (st.mt || 0) - 10 * 60000).onSnapshot(function (snap) {
+      var ch = snap.docChanges();
+      seenIds = true; notifyNew(ch.filter(function (c) { return !map[c.doc.id]; }));
+      ch.forEach(function (c) { if (c.type === 'removed') delete map[c.doc.id]; else { var x = c.doc.data(); x.id = c.doc.id; map[x.id] = x; } });
+      show(); if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) save(false);
+    }, fail);
+  }
+  function loadAll() { return col.get({source: 'server'}).then(function (q) { if (gen !== listenGen) return; map = {}; put(q); show(); save(true); }); }
+  col.get({source: 'cache'}).then(function (q) { if (gen !== listenGen) return; put(q); if (q.size) show(); return full || q.size < (st.n || 0) ? loadAll() : null; }, loadAll).then(follow, fail);
 }
 function boot() {
   if (localStorage.wadTheme) setTheme(localStorage.wadTheme);
