@@ -17,7 +17,8 @@ function face(d){
 }
 /* النافذة المقوسة: open يفتح المصراعين */
 function win(d, o){ o=o||{};
-  return '<span class="win '+(o.cls||'')+'"><span class="arch"><span class="pane">'+(d?face(d):'')+'</span><i class="sh r"></i><i class="sh l"></i></span><span class="sill"></span></span>';
+  if (d) return '<span class="win pfr '+(o.cls||'')+'"><span class="arch"><span class="pane">'+face(d)+'</span></span><span class="sill"></span></span>';
+  return '<span class="win '+(o.cls||'')+'"><span class="arch"><span class="pane"></span><i class="sh r"></i><i class="sh l"></i></span><span class="sill"></span></span>';
 }
 var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], DAY=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function pd(s){ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''); return m?new Date(+m[1],m[2]-1,+m[3]):null; }
