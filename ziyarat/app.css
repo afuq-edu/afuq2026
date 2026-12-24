@@ -147,5 +147,12 @@ body{font-size:16px}.shell{padding:0 14px 100px}.brand small,.tools .sync{displa
 /* الشكل ب */
 .paper.b{padding:11mm 12mm;font-size:11pt}.bh{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;font-weight:600;line-height:1.75}.bh>div:first-child{justify-self:start;text-align:center}.bh img{height:22mm}.bi{justify-self:end}.bi div,.bf div{display:flex;gap:2mm}.bi b{width:26mm}.b h1{font-size:13.5pt;margin:4mm 0 2mm}.bs{text-align:center;font-weight:600;margin-bottom:3mm}.bf{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 8mm}.bf b{width:27mm;flex:none}.bl{text-align:center;margin:3.5mm 0 2.5mm}
 .tb4{margin:0}.tb4 th,.tb4 td{border:1.4px solid #000;padding:1mm 2mm}.tb4 th{background:#BFBFBF}.pt.tb4 .v{width:20mm}.fb4{margin-top:auto;padding-top:5mm}.fb4 p{margin-bottom:1.5mm}.fb4>div{display:flex;gap:10mm}.fb4 span{flex:1;display:flex;gap:2mm;align-items:center;height:17mm}.fb4 i{flex:1}.fb4 .sig{height:16mm}.bn{border:1.4px solid #000;margin-bottom:1.2mm;padding:2mm 3mm;flex:1;min-height:32mm}.bn h3{font:700 11pt/1.6 "IBM Plex Sans Arabic";color:#111}.bn p{white-space:pre-wrap}
+[hidden]{display:none!important}
+/* قائمة اختيار الاسم */
+[data-f=list] textarea{max-height:46vh;overflow:auto!important}
+.fields label{position:relative;scroll-margin-top:150px}.sheet .fields label{scroll-margin-top:16px}
+.cb{position:absolute;top:calc(100% + 6px);right:0;left:0;z-index:15;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px -16px rgba(10,30,32,.45);overflow:hidden;animation:up .18s}
+.cb>div{max-height:min(300px,38vh);overflow:auto;overscroll-behavior:contain;padding:6px}.cb p{font-size:13px;font-weight:600;color:var(--pri);padding:8px 12px 4px;margin:0}.cb p.no{font-weight:400;color:var(--mut);padding:6px 16px 14px;font-size:14.5px}
+.cb [role=option]{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:6px 12px;border-radius:10px;cursor:pointer;color:var(--ink);font-size:16px}.cb [role=option] b{font-weight:500}.cb [role=option] small{color:var(--mut)}.cb [role=option]:hover,.cb .on{background:var(--soft)}.cb .sel{background:var(--soft);box-shadow:inset -3px 0 0 var(--pri)}
 @page{size:A4;margin:0}
 @media print{body{background:#fff}body>*:not(#print){display:none!important}#print{display:block}.paper{break-after:page;min-height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper:last-child{break-after:auto}}
