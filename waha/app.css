@@ -1420,3 +1420,56 @@ mark{background:rgba(201,164,71,.35);color:inherit;border-radius:4px;padding:0 2
 .vcw{overflow:hidden}.vcw svg{display:block;width:100%;height:auto;max-height:190px}
 .pdf-stage .vcw svg{max-height:132px}.pdf-stage .paper h4{margin:14px 0 6px}
 @media (max-width:760px){#view .btn{max-width:100%;white-space:normal}.hd .btn,.head .btn{min-width:0}}
+
+/* ============ الكحلي من شعار المدرسة مع الأخضر (طلب المعلم الأول ٢٦ ديسمبر) ============ */
+:root{--navy:#17305A;--navy-2:#234A86;--navy-soft:rgba(23,48,90,.08)}
+[data-theme="waha"]{--s6:#234A86;--b2:#234A86;--s3:#234A86}
+[data-theme="waha"] .top{background:linear-gradient(270deg,#13294E 0%,#1B3A6B 38%,#3E5230 74%,#5B6B2A 100%);box-shadow:0 10px 30px -18px rgba(19,41,78,.7)}
+[data-theme="waha"] .top::after{background:linear-gradient(90deg,transparent,#D9B44A 30%,#D9B44A 70%,transparent)}
+[data-theme="waha"] .card h3,[data-theme="waha"] .vt h1,[data-theme="waha"] .sec2,[data-theme="waha"] .mh h3{color:var(--navy)}
+[data-theme="waha"] .hero{background:linear-gradient(270deg,rgba(17,37,72,.96) 0%,rgba(28,54,70,.88) 30%,rgba(60,74,24,.38) 62%,rgba(60,74,24,0) 100%),url(img/hero.jpg) left 30%/cover no-repeat}
+[data-theme="waha"] .vh .vi,[data-theme="waha"] .vt>.i{background:linear-gradient(135deg,#1B3A6B,#13294E);color:#F0D488}
+[data-theme="waha"] .qls a:nth-child(even) i{background:linear-gradient(135deg,#2A5596,#17305A)}
+[data-theme="waha"] .kpi b,[data-theme="waha"] .kpi strong{color:var(--navy)}
+[data-theme="waha"] .kpi:nth-child(even)>.i{background:linear-gradient(135deg,rgba(35,74,134,.17),rgba(35,74,134,.06));color:var(--navy-2)}
+[data-theme="waha"] #bbar a.on,[data-theme="waha"] #bbar a.on .i{color:var(--navy)}
+[data-theme="waha"] thead th{color:var(--navy)}
+.paper .pc b,.paper h4,.pk b,.paper .kpi b{color:var(--navy)}
+@media (max-width:760px){[data-theme="waha"] .hero{background:linear-gradient(180deg,rgba(17,37,72,.95) 0%,rgba(30,56,62,.86) 60%,rgba(52,64,20,.5) 100%),url(img/hero-sm.jpg) center bottom/cover no-repeat}}
+
+/* بطاقة استكمال البيانات */
+.setup{border:1px solid rgba(35,74,134,.22);background:linear-gradient(135deg,rgba(35,74,134,.07),rgba(217,180,74,.10)),var(--panel)}
+.sus{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.sus button{display:grid;justify-items:center;gap:4px;padding:14px 8px;border-radius:16px;border:1.5px dashed var(--navy-2);background:var(--field);color:var(--text);font:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.sus button:hover{transform:translateY(-2px);box-shadow:0 12px 24px -16px rgba(23,48,90,.6)}
+.sus .i{width:24px;height:24px;color:var(--navy-2)}.sus b{font-size:.92rem}.sus small{color:var(--text-2);font-size:.76rem}
+.sus .ok{border-style:solid;border-color:var(--ok)}.sus .ok .i{color:var(--ok)}
+.fi.hot textarea{border-color:var(--navy-2);box-shadow:0 0 0 3px rgba(35,74,134,.16)}
+[data-mode="dark"] .sus button{border-color:var(--gold)}[data-mode="dark"] .sus .i{color:var(--gold)}
+@media (max-width:900px){.sus{grid-template-columns:repeat(3,1fr)}}@media (max-width:480px){.sus{grid-template-columns:1fr 1fr}}
+.stn{display:flex;gap:5px;align-items:center;margin-top:4px}.stn .i{width:14px;height:14px}
+.sgr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.sgr>div{cursor:pointer}.sgr small{display:block;color:var(--text-2)}
+
+/* الاستمارة الورقية العرضية */
+.istw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:12px;-webkit-overflow-scrolling:touch}
+.paper.land{width:1123px;max-width:none;padding:0;margin:0;background:#fff;color:#1d2433;box-shadow:none;border:0;border-radius:0}.paper.land::before{display:none}
+.istp{width:1123px;height:794px;box-sizing:border-box;padding:24px 30px 18px;display:flex;flex-direction:column;overflow:hidden}
+.istp .ph3{display:grid;grid-template-columns:52px 1fr auto auto 64px;margin-bottom:6px;padding-bottom:8px}.istp .ph3 .pm{display:block}.istp .ph3 .pd{grid-column:auto;order:0;text-align:end}
+.istp .istn{display:flex;justify-content:space-between;margin:4px 0 8px;font-size:14px}.istp .istn b{color:var(--navy)}
+.paper table.ist{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10.5px;line-height:1.45;margin:0;flex:1}
+.ist th,.ist td{border:1px solid #9AA6B8!important;padding:5px 6px!important;vertical-align:middle;text-align:start;color:#1d2433;overflow-wrap:anywhere;background:#fff}
+.ist thead th{background:#17305A!important;color:#fff!important;text-align:center;font-size:10.5px;font-weight:700}.ist thead tr+tr th{background:#5B6B2A!important}
+.ist th small{display:block;font-weight:400;font-size:9px;color:#fff}
+.ist tbody td:nth-child(-n+2),.ist td.c{text-align:center}.ist tbody td:first-child{background:#EEF2F8}
+.ist td.c .i{width:18px;height:18px;color:#3F6B1E}.ist td small{display:block;font-size:9px}
+.ist ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.ist li{display:flex;gap:5px;align-items:flex-start}.ist li i{flex:none;width:11px;height:11px;border:1px solid #6B7688;border-radius:3px;margin-top:2px;display:grid;place-items:center}.ist li.y i{background:#3F6B1E;border-color:#3F6B1E}.ist li.y .i{width:9px;height:9px;color:#fff;stroke-width:4}.ist li.y{font-weight:700}
+.istp .psig{margin-top:8px;padding-top:6px}
+@page land{size:A4 landscape;margin:0}
+@media print{#printzone .paper.land{page:land;padding:0}#printzone .istp{break-after:page;width:297mm;height:209mm}#printzone .istp:last-child{break-after:auto}.ist *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.paper table.ist{font-size:9.8px;line-height:1.32}.ist th,.ist td{padding:3px 5px!important}.ist ul{gap:2px}.ist thead th{font-size:9.6px}.istp{padding:16px 26px 12px}.istp .ph3{margin-bottom:2px;padding-bottom:5px}.istp .istn{margin:3px 0 5px}
+.istp .ph3 img{max-height:50px;width:auto}.istp .psig{margin-top:5px;padding-top:4px}
+@media (min-width:761px){td.mt{display:table-cell!important}}
+.hbr .hl{white-space:normal;overflow:visible;line-height:1.35}
+[data-theme="waha"] .idplate{background:linear-gradient(270deg,#13294E,#1F4062 45%,#4A5A24)}
+.login-bg{background:linear-gradient(270deg,rgba(14,31,62,.95) 0%,rgba(26,50,66,.84) 42%,rgba(44,56,16,.45) 100%),url(img/hero.jpg) center/cover no-repeat}
+#view .sgr .btn{white-space:nowrap;flex:none}

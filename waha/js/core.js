@@ -90,7 +90,7 @@ function fieldsOf(s) {
   if (!s) return [];
   var o = (D.cfg.secs || {})[s.k] || {}, lbl = o.lbl || {}, hid = o.hf || {};
   var f = (s.f || []).concat(s.rec ? REC_F : []).concat(o.add || []);
-  return f.filter(function (x) { return !hid[x[0]]; }).map(function (x) { return {k:x[0], l:lbl[x[0]] || x[1], t:x[2], o:x[3], req:!!x[4]}; });
+  return f.filter(function (x) { return !hid[x[0]]; }).map(function (x) { return {k:x[0], l:lbl[x[0]] || x[1], t:x[2], o:x[3], req:!!x[4], old:!!x[5]}; });
 }
 function optsOf(o) {
   if (o === 'tc') return teachers().map(function (t) { return {v:t.id, l:t.d.name}; });
@@ -173,7 +173,7 @@ function recDiff(a, b) {
   if (!a || !a.d) return null;
   var out = [], plain = function (x, v) { if (v == null || v === '') return '—'; return String(fmtVal(x, v)).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').slice(0, 120); };
   if ((a.y || '') !== (b.y || '')) out.push({f:'العام الدراسي', a:a.y || '—', b:b.y || '—'});
-  fieldsOf(sec(b.sec)).forEach(function (x) { var v0 = a.d[x.k], v1 = b.d[x.k]; if (JSON.stringify(v0 == null ? '' : v0) !== JSON.stringify(v1 == null ? '' : v1)) out.push({f:x.l, a:plain(x, v0), b:plain(x, v1)}); });
+  fieldsOf(sec(b.sec)).forEach(function (x) { var v0 = a.d[x.k], v1 = b.d[x.k]; if (JSON.stringify(v0 == null ? '' : v0) !== JSON.stringify(v1 == null ? '' : v1)) out.push(x.k === 'studs' ? {f:x.l, a:v0 ? 'أسماء (محجوبة هنا)' : '—', b:v1 ? 'أسماء (محجوبة هنا)' : '—'} : {f:x.l, a:plain(x, v0), b:plain(x, v1)}); });
   if (JSON.stringify(a.d.ev || []) !== JSON.stringify(b.d.ev || [])) out.push({f:'المرفقات', a:(a.d.ev || []).length + '', b:(b.d.ev || []).length + ''});
   return out.slice(0, 14);
 }
@@ -476,7 +476,7 @@ function confirmBox(msg, ok) { var m = modal('<h3>تأكيد</h3>', '<p>' + msg 
 function formHTML(s, d, opt) {
   opt = opt || {};
   var isRec = function (x) { return REC_F.some(function (y) { return y[0] === x.k; }); };
-  var f = fieldsOf(s).filter(function (x) { return !(opt.tForm && (x.k === 'tc' || isRec(x) || x.k === 'st' || x.k === 'reply' || x.k === 'sat' || x.k === 'me')); });
+  var f = fieldsOf(s).filter(function (x) { return !(x.old && (d[x.k] == null || d[x.k] === '')) && !(opt.tForm && (x.k === 'tc' || isRec(x) || x.k === 'st' || x.k === 'reply' || x.k === 'sat' || x.k === 'me')); });
   /* النموذج المختصر: الحقول الأساسية ظاهرة، وما بقي من حقول القسم الأصلية مطوي، وحقول الأقسام المخصصة تبقى ظاهرة */
   var base = (s.f || []).map(function (y) { return y[0]; }), ess = s.ess || null;
   var isMore = function (x) { return ess && ess.indexOf(x.k) < 0 && base.indexOf(x.k) >= 0 && !x.req; };
