@@ -1,5 +1,5 @@
 /* منصة أعمال المعلم الأول: تعمل دون اتصال (Firestore تحفظ على الجهاز وترفع عند الاتصال) */
-var V='waha-v6';
+var V='waha-v7';
 var CORE=['./','index.html','app.css','js/icons.js','js/schema.js','js/charts.js','js/core.js','js/views.js','js/survey.js','js/reports.js','js/demo.js','js/tests.js','js/life.js','js/myeval.js','js/followups.js','js/waha.js','js/tatweer.js', 'js/istimara.js','js/app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','img/logo-school.png','img/logo-mark.png','img/logo-moe.png','img/logo-2040.png','img/hero.jpg','img/hero-sm.jpg','img/science.jpg','img/desk.jpg','vendor/qrcode.js'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf('waha-')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
