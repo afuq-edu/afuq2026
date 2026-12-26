@@ -3,7 +3,7 @@
 function loginHTML() {
   var tab = S.ltab || 'in';
   return '<div class="login-bg"></div><div class="login"><div class="login-side"><div class="lgs"><div class="emb">' + emblem() + '</div>' + visionHTML() + '</div>' +
-    '<div class="floaty f1">أقسام المنصة<b>١٥</b></div><div class="floaty f2">مزامنة<b>فورية</b></div>' +
+    
     '<h1>' + esc(DEF.platform) + '<span>' + esc(DEF.school) + ' · ' + esc(DEF.field) + '</span></h1>' +
     '<p>منظومة مترابطة تحفظ أعمال المجال الثاني وإنجازات المعلمات، وتتابع الأداء، وتقيس الأثر، وتُنتج التقارير تلقائيًا.</p>' +
     '<div class="feats"><div>' + I('map') + 'التخطيط والإشراف والمتابعة</div><div>' + I('chart') + 'التحليل الإحصائي ومقارنة الأعوام</div><div>' + I('users') + 'ملف إنجاز لكل معلمة يتحدث وحده</div><div>' + I('shield') + 'دخول بموافقة المعلم الأول وحماية من الخادم</div></div></div>' +
@@ -78,7 +78,7 @@ document.addEventListener('change', function (e) {
   if (t.id === 'logo2F' && t.files[0]) { shrinkImage(t.files[0], 260).then(function (u) { saveCfg({logo2:u}); }); }
   if (a === 'urole') { var uu = D.users[t.dataset.id]; col('users').doc(t.dataset.id).update({role:t.value}).then(function () { toast('تغيّرت الصلاحية'); logA('تغيير صلاحية', 'settings', t.dataset.id, uu.name + ' ← ' + ROLE_N[t.value]); }); return; }
 });
-function setRecField(id, k, v) { var r = D.rec[id]; if (!r) return; r.d[k] = v; var o = {}; o['d.' + k] = v; col('rec').doc(id).update(stamp(o)).then(function () { toast('حُدّثت الحالة'); logA('تحديث توصية', r.sec, id, v); }).catch(function (e) { toast('تعذّر: ' + e.code, 1); }); scheduleRender(); }
+function setRecField(id, k, v) { var r = D.rec[id]; if (!r) return; var old = r.d[k], x = (fieldsOf(sec(r.sec)) || []).filter(function (f) { return f.k === k; })[0]; r.d[k] = v; var o = {}; o['d.' + k] = v; col('rec').doc(id).update(stamp(o)).then(function () { toast('حُدّثت الحالة'); logA(k === 'rst' ? 'تحديث توصية' : 'تحديث', r.sec, id, recTitle(r), {ch:[{f:x ? x.l : k, a:old || '—', b:String(v)}]}); }).catch(function (e) { toast('تعذّر: ' + e.code, 1); }); scheduleRender(); }
 function setSecCfg(k, o) { var cs = JSON.parse(JSON.stringify(D.cfg.secs || {})); cs[k] = Object.assign(cs[k] || {}, o); saveCfg({secs:cs}); }
 function shrinkImage(f, max) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/png')); }; im.src = r.result; }; r.readAsDataURL(f); }); }
 

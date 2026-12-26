@@ -92,11 +92,13 @@ function toPDF(el, name) {
   if (!window.html2canvas || !window.jspdf) { toast('جارٍ تجهيز ملف PDF…'); return needLib(['html2canvas.min.js', 'jspdf.umd.min.js']).then(function () { return toPDF(el, name); }, function () { toast('تعذّر تحميل مكتبة PDF، تحقّقي من الاتصال', 1); }); }
   toast('جارٍ إنشاء PDF…');
   var clone2 = el.cloneNode(true), box = document.createElement('div');
-  box.className = 'pdf-stage'; clone2.className = 'paper'; clone2.removeAttribute('id'); box.appendChild(clone2); document.body.appendChild(box);
+  box.className = 'pdf-stage'; clone2.className = el.className; clone2.removeAttribute('id'); box.appendChild(clone2); document.body.appendChild(box);
   var pageW = 794, pageH = 1123, pad2 = 40; clone2.style.width = pageW + 'px';
   return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
-    Array.prototype.slice.call(clone2.children).forEach(function (b) { var top = b.offsetTop, h = b.offsetHeight, pe = Math.floor(top / pageH) * pageH + pageH - pad2; if (h < pageH - 2 * pad2 && top + h > pe && top < pe) { var sp = document.createElement('div'); sp.style.height = (pe - top + pad2 * 1.5) + 'px'; b.parentNode.insertBefore(sp, b); } });
-    return html2canvas(clone2, {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:pageW});
+    function pages(root) {
+      Array.prototype.slice.call(root.children).forEach(function (b) { var top = b.offsetTop, h = b.offsetHeight + (b.tagName === 'H4' && b.nextElementSibling ? Math.min(b.nextElementSibling.offsetHeight, 420) + 12 : 0), pe = Math.floor(top / pageH) * pageH + pageH - pad2; if (h < pageH - 2 * pad2 && top + h > pe && top < pe) { var sp = root.ownerDocument.createElement('div'); sp.style.height = (pe - top + pad2 * 1.5) + 'px'; b.parentNode.insertBefore(sp, b); } });
+    }
+    return html2canvas(clone2, {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1000, onclone:function (d, r) { pages(r); }});
   }).then(function (cv) {
     var pdf = new jspdf.jsPDF({unit:'pt', format:'a4', orientation:'portrait'}), W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), pp = cv.width * (H / W), n = Math.ceil(cv.height / pp);
     for (var i = 0; i < n; i++) { var c = document.createElement('canvas'); c.width = cv.width; c.height = Math.min(pp, cv.height - i * pp); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, -i * pp); if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, W, c.height * W / c.width); pdf.setFontSize(8); pdf.setTextColor(140); pdf.text((i + 1) + ' / ' + n, W / 2, H - 14, {align:'center'}); }
