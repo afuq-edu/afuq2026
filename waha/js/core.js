@@ -579,13 +579,11 @@ function openForm(k, id, preset) {
       if (dup.length) { okDup = true; var w = $('.dupw', m); w.hidden = false; w.innerHTML = I('alert') + '<div><b>هذا السجل موجود من قبل</b><small>' + dup.map(function (q) { return esc(recTitle(q)) + ' · ' + fdate(recDate(q)); }).join('<br>') + '</small><small>لا حاجة لإدخاله مرة أخرى. إن كان مختلفًا فعلًا فاضغطي «حفظ كسجل جديد».</small></div>'; toArabicDigits(w); w.scrollIntoView({block:'center'}); sv.innerHTML = I('check') + 'حفظ كسجل جديد'; return; }
     }
     sv.disabled = true;
-    var first = tcs.length ? Object.assign({}, rec, {d:Object.assign({}, x.d, {tc:tcs[0]})}) : rec;
-    saveRec(first, tcs.length > 1).then(function () {
-      return Promise.all(tcs.slice(1).map(function (t) { return saveRec({sec:k, y:rec.y, d:Object.assign({}, x.d, {tc:t})}, true); }));
-    }).then(function () {
-      if (tcs.length > 1) toast('أُنشئ ' + tcs.length + ' سجلات، واحد في ملف كل معلمة');
-      ls(draftK, null); closeModal();
-    }).catch(function () { sv.disabled = false; });
+    /* تُكتب السجلات كلها معًا قبل انتظار الخادم: مع اتصال ضعيف تبقى محفوظة على الجهاز وتُرسل عند عودته، ولا يضيع سجل معلمة */
+    var L = (tcs.length ? tcs : [null]).map(function (t, n) { var q = t ? {sec:k, y:rec.y, d:Object.assign({}, x.d, {tc:t})} : rec; return saveRec(n || !t ? q : Object.assign({}, rec, {d:q.d}), tcs.length > 1); });
+    var done = false, fin = function (late) { if (done) return; done = true; if (late) toast('حُفظ على هذا الجهاز، ويُرسل تلقائيًا حين يتحسن الاتصال'); else if (tcs.length > 1) toast('أُنشئ ' + tcs.length + ' سجلات، واحد في ملف كل معلمة'); if (m.isConnected) closeModal(); };
+    var tm = setTimeout(function () { fin(true); }, 2500);
+    Promise.all(L).then(function () { clearTimeout(tm); ls(draftK, null); fin(false); }).catch(function () { clearTimeout(tm); sv.disabled = false; });
   };
   return m;
 }
