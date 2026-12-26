@@ -29,7 +29,7 @@ openRec = function (id) {
 };
 
 /* ---------- الاستمارة بشكلها الورقي (عرضية، أربع متابعات في الصفحة) ---------- */
-function istRows(tid) { return vrecs('swork').filter(function (r) { return r.tid === tid && r.st !== 'pending' && (r.d.ck || r.d.per || r.d.files || r.d.dev || r.d.studs); }).sort(by(function (r) { return r.d.date || ''; })); }
+function istRows(tid) { return vrecs('swork').filter(function (r) { return r.tid === tid && r.st !== 'pending' && (r.d.per || r.d.files || r.d.dev || r.d.studs || r.d.exec || (r.d.ck && String(r.d.ck.all) === String(critOf('swork').l))); }).sort(by(function (r) { return r.d.date || ''; })); }
 function istBox(on, t) { return '<li class="' + (on ? 'y' : '') + '"><i>' + (on ? I('check') : '') + '</i>' + esc(t) + '</li>'; }
 function istHTML(tid) {
   var L = istRows(tid), per = LISTS.per4, fl = LISTS.sfiles, pages = [], i; while (L.length % 4 || !L.length) L.push(null);
