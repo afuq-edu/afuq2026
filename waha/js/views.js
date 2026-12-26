@@ -51,7 +51,7 @@ VIEWS.dash = function (s) {
     '<div class="g2"><div class="card"><h3>' + I('eye') + 'الزيارات الإشرافية حسب الشهر</h3>' + vcols(vByM) + '</div>' +
       '<div class="card"><h3>' + I('pen') + 'نسبة اكتمال التحضير لكل معلمة</h3>' + hbars(prT, {max:100, unit:'%', tone:1}) + '</div>' +
       '<div class="card"><h3>' + I('award') + 'متوسط النتائج حسب الصف <small>(موزون بعدد الطلبة)</small></h3>' + hbars(byG, {max:100, unit:'%', tone:1, target:C('target')}) + '</div>' +
-      '<div class="card"><h3>' + I('hand') + 'حالة التوصيات</h3>' + donut(Object.keys(rst).map(function (k) { return {l:k, v:rst[k], c:tone(k) === 'ok' ? '#22B8CF' : tone(k) === 'low' ? '#FF8787' : tone(k) === 'mid' ? '#FFC53D' : null}; }), 'توصية') + '</div></div>';
+      '<div class="card"><h3>' + I('hand') + 'حالة التوصيات</h3>' + donut(Object.keys(rst).map(function (k) { return {l:k, v:rst[k], c:tone(k) === 'ok' ? '#5B7F2E' : tone(k) === 'low' ? '#B4572E' : tone(k) === 'mid' ? '#C9A227' : null}; }), 'توصية') + '</div></div>';
 };
 function heroHTML(hi, h1, p1, p2, v, lbl) {
   var r = 66, c = 2 * Math.PI * r, off = v == null ? c : c * (1 - Math.max(0, Math.min(100, v)) / 100);
@@ -317,7 +317,7 @@ VIEWS.evidence = function (s) {
 
 /* ---------- التخصيص بلا مبرمج (قسم ٣٥) ---------- */
 VIEWS.custom = function (s) {
-  if (!isAdm()) return '<div class="empty">' + I('lock') + 'للمعلمة الأولى فقط.</div>';
+  if (!isAdm()) return '<div class="empty">' + I('lock') + 'للمعلم الأول فقط.</div>';
   var L = secs(), icons = ['grid', 'star', 'flag', 'book', 'target', 'rocket', 'gem', 'folder', 'chart', 'users', 'cal', 'bell', 'paper', 'map', 'award', 'compass', 'hand', 'grow'];
   return head(s, '<button class="btn gold" data-a="newsec">' + I('plus') + 'قسم جديد</button>', 'أعيدي التسمية والترتيب والإخفاء، وأضيفي أقسامًا وحقولًا ونماذج جديدة؛ يُطبَّق فورًا على كل الأجهزة') +
     '<div class="tw"><table class="tb cust"><thead><tr><th>#</th><th>اسم القسم</th><th>المجموعة</th><th>الترتيب</th><th>الظهور</th><th>الحقول</th></tr></thead><tbody>' + L.map(function (x, i) {
@@ -344,7 +344,7 @@ function fieldsEditor(k) {
 
 /* ---------- الإعدادات: الهوية، الحسابات، سجل العمليات، النسخ الاحتياطي ---------- */
 VIEWS.settings = function (s) {
-  if (!isAdm()) return '<div class="empty">' + I('lock') + 'للمعلمة الأولى فقط.</div>';
+  if (!isAdm()) return '<div class="empty">' + I('lock') + 'للمعلم الأول فقط.</div>';
   var U = Object.keys(D.users).map(function (k) { return Object.assign({uid:k}, D.users[k]); });
   var idf = [['platform', 'اسم المنصة'], ['short', 'الاسم المختصر'], ['school', 'المدرسة'], ['field', 'المجال'], ['owner', 'اسم المعلم الأول'], ['ownerTitle', 'المسمى'], ['role2', 'السطر التعريفي'], ['year', 'العام الدراسي الحالي'], ['sem', 'الفصل الحالي'], ['target', 'المستهدف العام للنتائج ٪']];
   return head(s, '', 'هوية المنصة، حسابات المعلمات والإدارة، سجل العمليات، النسخ الاحتياطي والاستعادة') +
@@ -391,6 +391,12 @@ function restore() {
   inp.onchange = function () {
     var rd = new FileReader(); rd.onload = function () {
       try { var o = JSON.parse(rd.result); if (o.app !== 'waha') throw new Error('ليست نسخة من منصة واحة العلم'); } catch (e) { return toast(e.message, 1); }
+      restoreObj(o);
+    }; rd.readAsText(inp.files[0]);
+  };
+  inp.click();
+}
+function restoreObj(o) {
       confirmBox('ستُضاف ' + (o.rec || []).length + ' سجلًا وتُحدَّث الموجودة بنفس المعرّف، ولن يُحذف شيء. متابعة؟', function () {
         var jobs = [];
         ['rec', 'srv', 'resp', 'ack'].forEach(function (c) { (o[c] || []).forEach(function (x) { var id = x._id, d = Object.assign({}, x); delete d._id; jobs.push(col(c).doc(id).set(d)); }); });
@@ -399,7 +405,4 @@ function restore() {
         (o.file || []).forEach(function (x) { var d = Object.assign({}, x), cs = d._c || []; delete d._id; delete d._c; jobs.push(col('file').doc(x._id).set(d).then(function () { return Promise.all(cs.map(function (c) { return col('file').doc(x._id).collection('c').doc(c.i).set({d:c.d, by:d.by}); })); })); });
         Promise.all(jobs).then(function () { toast('اكتملت الاستعادة'); logA('استعادة', 'settings', '', (o.rec || []).length + ' سجل'); }).catch(function (e) { toast('تعذّر جزء من الاستعادة: ' + e.code, 1); });
       });
-    }; rd.readAsText(inp.files[0]);
-  };
-  inp.click();
 }
