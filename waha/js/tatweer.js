@@ -363,7 +363,7 @@ function thumbs() {
   });
 }
 var _after0 = afterView;
-afterView = function (k) { _after0(k); thumbs(); embeds(); };
+afterView = function (k) { _after0(k); thumbs(); };
 function achEdit() {
   var F = JSON.parse(JSON.stringify(achFiles())), used = cnt(recs('myach'), function (r) { return r.d.file; });
   var row = function (f, i) { return '<div class="afe" data-i="' + i + '" data-k="' + f.k + '" data-ic="' + (f.i || 'folder') + '"><span class="gno">' + pad(i + 1) + '</span><input name="t" value="' + esc(f.t) + '" placeholder="اسم الملف"><textarea name="s" rows="2" placeholder="الأنواع: نوع في كل سطر">' + esc((f.sub || []).join('\n')) + '</textarea><button type="button" class="ib" data-del title="' + (used[f.k] ? 'فيه إنجازات محفوظة' : 'حذف الملف') + '"' + (used[f.k] ? ' disabled' : '') + '>' + I('trash') + '</button></div>'; };
@@ -381,13 +381,15 @@ VIEWS.myfile = function (s) { var h = _myf0(s), n = isAdm() ? achAll(hashY()).le
 
 /* ========================= ١٠) نبض المجال وحسابات المدرسة ========================= */
 function handle(v, re) { v = String(v || '').trim(); var m = v.match(re); return (m ? m[1] : v.replace(/^@/, '')).replace(/[^A-Za-z0-9_.]/g, ''); }
-function social() { var o = D.cfg.social || {}; return {x:o.x || '', ig:o.ig || ''}; }
+/* حسابا المدرسة الرسميان كما أرسلتهما المعلم الأول؛ ما يُكتب في «حسابات المدرسة» يتقدم عليهما، ومسحه يخفيهما */
+var SOC_DEF = {ig:'edugovnbt2241', x:'EduGovNBT2241'};
+function social() { var o = D.cfg.social || {}; return {x:o.x != null ? o.x : SOC_DEF.x, ig:o.ig != null ? o.ig : SOC_DEF.ig}; }
 function postEmbed(u) { u = String(u || ''); var m = u.match(/(?:x|twitter)\.com\/[^\/]+\/status\/(\d+)/i); if (m) return '<iframe class="emb emx" loading="lazy" title="منشور X" src="https://platform.twitter.com/embed/Tweet.html?id=' + m[1] + '&lang=ar&dnt=true"></iframe>'; m = u.match(/instagram\.com\/(?:[^\/]+\/)?(p|reel|tv)\/([\w-]+)/i); if (m) return '<iframe class="emb emi" loading="lazy" title="منشور إنستغرام" src="https://www.instagram.com/' + m[1] + '/' + m[2] + '/embed/"></iframe>'; return ''; }
 var _pulse0 = VIEWS.pulse;
 VIEWS.pulse = function (s) {
   var a = social(), h = _pulse0(s), live = '';
   if (a.x || a.ig) live = '<div class="g2 socl">' + (a.ig ? '<div class="card soc ig"><h3>' + I('insta') + 'إنستغرام <a class="lnk nod" dir="ltr" target="_blank" rel="noopener" href="https://www.instagram.com/' + a.ig + '/">@' + a.ig + '</a></h3><iframe class="emb emp" loading="lazy" title="حساب إنستغرام" src="https://www.instagram.com/' + a.ig + '/embed/"></iframe></div>' : '') +
-    (a.x ? '<div class="card soc x"><h3>' + I('xlogo') + 'منصة X <a class="lnk nod" dir="ltr" target="_blank" rel="noopener" href="https://x.com/' + a.x + '">@' + a.x + '</a></h3><div class="xtl" data-xtl="' + a.x + '"><p class="muted">جارٍ تحميل منشورات الحساب…</p></div></div>' : '') + '</div>';
+    (a.x ? '<div class="card soc x"><h3>' + I('xlogo') + 'منصة X <a class="lnk nod" dir="ltr" target="_blank" rel="noopener" href="https://x.com/' + a.x + '">@' + a.x + '</a></h3>' + xCard(a.x) + '</div>' : '') + '</div>';
   else if (isAdm()) live = '<div class="card socset"><div class="ssi">' + I('insta') + I('xlogo') + '</div><div><h3>اربطي حسابات المدرسة</h3><p>اكتبي اسم حساب إنستغرام وحساب X مرة واحدة، فتظهر آخر المنشورات هنا دون إعادة رفعها. ويمكن أيضًا لصق رابط أي منشور فيظهر المنشور نفسه.</p></div><button class="btn gold" data-a="socset">' + I('link') + 'ربط الحسابات</button></div>';
   var i = h.indexOf('<div class="vtypes">'); h = h.slice(0, i) + live + h.slice(i);
   if (isAdm() && (a.x || a.ig)) h = h.replace('<div class="va">', '<div class="va"><button class="btn" data-a="socset">' + I('cog') + 'حسابات المدرسة</button>');
@@ -395,20 +397,23 @@ VIEWS.pulse = function (s) {
   vrecs('pulse').forEach(function (r) { var e = postEmbed(r.d.link); if (!e) return; var k = h.indexOf('data-id="' + r.id + '"'), st = h.lastIndexOf('<div class="pcov', k), en = h.indexOf('</div>', st); if (k > 0 && st > 0) h = h.slice(0, st) + e + h.slice(en + 6); });
   return h;
 };
-/* خط X الزمني: قد لا يعرض X المنشورات لغير المسجلين، فيظهر زر فتح الحساب بدل مساحة فارغة */
-function embeds() {
-  var el = $('[data-xtl]'); if (!el || el._on) return; el._on = 1; var u = el.dataset.xtl, fail = function () { if (!el.isConnected || $('iframe', el) && $('iframe', el).offsetHeight > 120) return; el.innerHTML = '<div class="xfb">' + I('xlogo') + '<b>لا يعرض X منشورات هذا الحساب داخل المواقع الآن</b><small>يقيّد X عرض الحسابات لغير المسجلين. ألصقي رابط المنشور من «منشور جديد» فيظهر هنا كاملًا.</small><a class="btn gold" target="_blank" rel="noopener" href="https://x.com/' + u + '">' + I('link') + 'فتح الحساب</a></div>'; };
-  var go = function () { try { twttr.widgets.createTimeline({sourceType:'profile', screenName:u}, el, {height:520, lang:'ar', dnt:true, chrome:'noheader nofooter'}).then(function (x) { if (!x) return fail(); var p = $('p', el); if (p) p.remove(); setTimeout(fail, 5000); }, fail); } catch (e) { fail(); } };
-  if (window.twttr && twttr.widgets) return go();
-  var sc = document.createElement('script'); sc.src = 'https://platform.twitter.com/widgets.js'; sc.onload = function () { twttr.ready ? twttr.ready(go) : go(); }; sc.onerror = fail; document.head.appendChild(sc); setTimeout(fail, 9000);
+/* X لا يعرض الحساب كاملًا خارج موقعه: رابط واضح للحساب، ولصق رابط المنشور يضيفه كما هو وبتاريخه */
+function xCard(u) {
+  var add = (isAdm() && canAdd()) || canAddT('pulse'), n = vrecs('pulse').filter(function (r) { return xId(r.d.link); }).length;
+  return '<div class="xcd"><a class="xac" target="_blank" rel="noopener" href="https://x.com/' + u + '"><i>' + I('xlogo') + '</i><span><b>' + esc(C('school')) + '</b><small class="nod" dir="ltr">@' + u + '</small></span><em class="btn gold">' + I('link') + 'فتح الحساب</em></a>' +
+    (add ? '<div class="xps"><label for="xlk">إضافة منشور من X</label><div><input id="xlk" type="url" dir="ltr" placeholder="https://x.com/' + u + '/status/…"><button class="btn gold" data-a="xadd">' + I('plus') + 'إضافة</button></div><small class="muted">من المنشور في X اختاري «مشاركة» ثم «نسخ الرابط»، والصقيه هنا. يظهر المنشور كاملًا في الأرشيف أدناه بتاريخه.</small></div>' : '') +
+    '<p class="note">' + I('info') + '<span>لا يسمح X بعرض منشورات الحساب تلقائيًا خارج موقعه' + (n ? '، والمضاف منها حتى الآن: <b>' + n + '</b>' : '') + '.</span></p></div>';
 }
+function xId(u) { var m = String(u || '').match(/(?:x|twitter)\.com\/[^\/]+\/status(?:es)?\/(\d+)/i); return m ? m[1] : ''; }
+/* رقم المنشور في X يحمل وقت نشره */
+function xDate(id) { try { var t = Number(BigInt(id) >> 22n) + 1288834974657; return t < Date.now() + 864e5 && id.length > 14 ? dstr(t) : td(); } catch (e) { return td(); } }
 /* منشور X المضمّن يخبر الصفحة بارتفاعه فيأخذ مقاسه بلا فراغ */
 window.addEventListener('message', function (e) {
   if (e.origin !== 'https://platform.twitter.com' || !e.data) return; var m = e.data['twttr.embed'], h = m && m.method === 'twttr.private.resize' && m.params && m.params[0] && m.params[0].height; if (!h) return;
   $$('iframe.emx').forEach(function (f) { if (f.contentWindow === e.source) f.style.height = Math.min(760, Math.ceil(h) + 2) + 'px'; });
 });
 function socSet() {
-  var a = social(), m = modal('<h3>حسابات المدرسة</h3>', '<form class="fg"><div class="fi w"><label>' + I('insta') + ' حساب إنستغرام</label><input name="ig" dir="ltr" value="' + esc(a.ig) + '" placeholder="@school أو رابط الحساب"></div><div class="fi w"><label>' + I('xlogo') + ' حساب X</label><input name="x" dir="ltr" value="' + esc(a.x) + '" placeholder="@school أو رابط الحساب"></div><div class="fi w"><p class="note">' + I('info') + '<span>يلزم أن يكون الحساب عامًا. تُعرض المنشورات من موقعي إنستغرام وX مباشرة، ولا تُحفظ نسخة منها في المنصة. منشورات إنستغرام تظهر وحدها. أما X فقد يمنع عرض الحساب كاملًا، وعندها يُلصق رابط المنشور فيظهر كما هو.</span></p></div></form>', '<button class="btn gold" data-ok>' + I('check') + 'حفظ</button><button class="btn" data-a="close">إلغاء</button>', 'form');
+  var a = social(), m = modal('<h3>حسابات المدرسة</h3>', '<form class="fg"><div class="fi w"><label>' + I('insta') + ' حساب إنستغرام</label><input name="ig" dir="ltr" value="' + esc(a.ig) + '" placeholder="@school أو رابط الحساب"></div><div class="fi w"><label>' + I('xlogo') + ' حساب X</label><input name="x" dir="ltr" value="' + esc(a.x) + '" placeholder="@school أو رابط الحساب"></div><div class="fi w"><p class="note">' + I('info') + '<span>يلزم أن يكون الحساب عامًا. تُعرض المنشورات من موقعي إنستغرام وX مباشرة، ولا تُحفظ نسخة منها في المنصة. منشورات إنستغرام تظهر وحدها. أما X فيظهر رابط حسابه، ويُضاف كل منشور بلصق رابطه.</span></p></div></form>', '<button class="btn gold" data-ok>' + I('check') + 'حفظ</button><button class="btn" data-a="close">إلغاء</button>', 'form');
   $('[data-ok]', m).onclick = function () { saveCfg({social:{ig:handle($('[name=ig]', m).value, /instagram\.com\/([\w.]+)/i), x:handle($('[name=x]', m).value, /(?:x|twitter)\.com\/(\w+)/i)}}); closeModal(); };
 }
 
@@ -606,6 +611,13 @@ Object.assign(ACT, {
   achpdf:function () { var y = hashY(); paperOut(achPaper(y), 'waha-achievements-' + y); },
   achxls:function () { var y = hashY(); saveXls([{name:'إنجازات المعلم الأول', rows:achAll(y).map(function (x) { return {'الملف':(achFiles().filter(function (f) { return f.k === x.file; })[0] || {t:''}).t, 'نوع الإنجاز':x.type, 'اسم الإنجاز':x.title, 'الجهة المنظمة':x.org, 'التاريخ':x.date, 'العام الدراسي':yOf(x.r), 'الوصف':x.desc}; })}], 'waha-achievements-' + y); },
   socset:function () { socSet(); },
+  xadd:function (b) {
+    var e = $('#xlk'), v = e.value.trim(), id = xId(v); if (!id) { toast('الصقي رابط منشور من X، مثل x.com/…/status/…', 1); e.focus(); return; }
+    if (recs('pulse').some(function (r) { return xId(r.d.link) === id; })) { toast('هذا المنشور مضاف من قبل', 1); return; }
+    var d = {title:'منشور من حساب المدرسة في X', plat:'X (تويتر)', kind:'منشور', date:xDate(id), link:v.split('?')[0]};
+    if (!isAdm()) return openForm('pulse', null, d);
+    e.value = ''; var y0 = +d.date.slice(0, 4) - (+d.date.slice(5, 7) < 8 ? 1 : 0), y = y0 + '-' + (y0 + 1); saveRec({sec:'pulse', d:d, y:yearsList().indexOf(y) >= 0 && !yClosed(y) ? y : C('year')}, true).then(function () { toast('أُضيف المنشور إلى نبض المجال'); }).catch(function () {}); renderView();
+  },
   taskdone:function (b, id) { closeModal(); patchRec(id, {t_st:'منجزة', t_at:Date.now()}).then(function () { convertTasks(); if (window.burst) burst(); }); },
   rectask:function (b, id) { recToTask(id); },
   hist:function (b, id) { histOf(id); },
