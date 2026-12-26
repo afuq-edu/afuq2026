@@ -1,6 +1,6 @@
 /* منصة واحة العلم · الرسوم البيانية (SVG/HTML بلا مكتبات). كلها تُرسم من البيانات المدخلة فقط. */
 'use strict';
-var PAL = ['#6B7A2E', '#C9A227', '#3F7F6E', '#B07A3B', '#8A9A5B', '#D9BE6A', '#56708A', '#A8746B'];
+var PAL = ['#6B7A2E', '#C9A227', '#234A86', '#B07A3B', '#8A9A5B', '#D9BE6A', '#56708A', '#A8746B'];
 function noData(msg) { return '<div class="nodata">' + I('info') + (msg || 'لا توجد بيانات كافية لهذا الرسم بعد.') + '</div>'; }
 /* أعمدة أفقية: items [{l, v, n, sub}] */
 function hbars(items, o) {

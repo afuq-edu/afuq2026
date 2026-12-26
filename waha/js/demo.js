@@ -20,7 +20,7 @@ function demoReset() {
     var ch = []; for (var i = 0; i < q.docs.length; i += 400) ch.push(q.docs.slice(i, i + 400));
     return ch.reduce(function (pp, part) { return pp.then(function () { var bt = db.batch(); part.forEach(function (d) { bt.delete(d.ref); }); return bt.commit(); }); }, Promise.resolve());
   }).catch(function () {}); }); }, Promise.resolve())
-    .then(function () { D.rec = {}; D.srv = {}; D.resp = {}; D.ack = {}; D.req = {}; return col('cfg').doc('main').set({seeded:false, seed2:false, closed:[]}, {merge:true}); }).then(demoSeed).then(function () { S.seed2 = 0; })
+    .then(function () { D.rec = {}; D.srv = {}; D.resp = {}; D.ack = {}; D.req = {}; return col('cfg').doc('main').set({seeded:false, seed2:false, seed3:false, closed:[]}, {merge:true}); }).then(demoSeed).then(function () { S.seed2 = 0; S.seed3 = 0; })
     .catch(function (e) { toast('تعذّرت الإعادة: ' + (e.code || e.message), 1); });
 }
 function demoSeed() {
@@ -201,7 +201,7 @@ function demoPlus() {
   /* إكمال خطط المواد: سبع خطط من ثمانٍ ليظهر شكل الخانة الناقصة */
   [['الرابع', 'الرياضيات', mo]].forEach(function (x) { put('subjplan', {g:x[0], sb:x[1], title:'خطة ' + x[1] + ' للصف ' + x[0], tc:x[2], sem:'الأول', units:'٤ وحدات', lessons:32, weeks:16}, {vis:'all'}); });
   /* المتابعة بالمعايير */
-  [['swork', [[mo, 7], [am, 8], [sa, 6], [na, 7], [ri2, 4]]], ['noor', [[mo, 8], [am, 7], [sa, 7], [sh, 5], [ri2, 5]]]].forEach(function (k) { k[1].forEach(function (x, i) { var A = CRIT[k[0]], skip = i, on = A.filter(function (c, j) { return j !== skip || x[1] === 8; }).slice(0, x[1]), low = x[1] < 5; var d = {tc:x[0], date:dday(12, 2 + i), ck:{all:A, on:on}, notes:low ? 'تحتاج إلى متابعة قريبة وتنويع الأعمال' : 'ملتزمة ومنتظمة، والتغذية الراجعة واضحة'}; if (low) { d.rec = 'مراعاة الفروق الفردية بأنشطة علاجية وإثرائية'; d.rpri = 'مرتفعة'; d.rdue = td(9); d.rst = 'قيد التنفيذ'; } put(k[0], d); }); });
+  [['noor', [[mo, 8], [am, 7], [sa, 7], [sh, 5], [ri2, 5]]]].forEach(function (k) { k[1].forEach(function (x, i) { var A = CRIT[k[0]], skip = i, on = A.filter(function (c, j) { return j !== skip || x[1] === 8; }).slice(0, x[1]), low = x[1] < 5; var d = {tc:x[0], date:dday(12, 2 + i), ck:{all:A, on:on}, notes:low ? 'تحتاج إلى متابعة قريبة وتنويع الأعمال' : 'ملتزمة ومنتظمة، والتغذية الراجعة واضحة'}; if (low) { d.rec = 'مراعاة الفروق الفردية بأنشطة علاجية وإثرائية'; d.rpri = 'مرتفعة'; d.rdue = td(9); d.rst = 'قيد التنفيذ'; } put(k[0], d); }); });
   /* حلقات النقاش */
   put('circle', {title:'توجيهات المدرسة حول تنظيم اختبارات منتصف العام', kind:LISTS.circ[0], date:td(-6), aud:LISTS.caud[0], pr:pr(all), points:'مواعيد الاختبارات القصيرة، وآلية رصد الدرجات، وتنظيم المراقبة.', out:'جدول موحد للاختبارات لدى جميع المعلمات', src:'إدارة المدرسة', rec:'رفع جدول الاختبارات القصيرة قبل نهاية الأسبوع', rpri:'مرتفعة', rdue:td(4), rst:'جديدة'});
   put('circle', {title:'مستجدات دليل التقويم في الرياضيات والعلوم', kind:LISTS.circ[1], date:dday(12, 9), aud:LISTS.caud[0], pr:pr([mo, am, sa, na, ri2]), points:'قراءة في التعديلات وأثرها على بناء الاختبارات القصيرة.', out:'نموذج اختبار قصير مشترك لكل صف'});
@@ -217,4 +217,15 @@ function demoPlus() {
   b.set(col('cfg').doc('main'), {seed2:true}, {merge:true});
   b.commit().catch(function (e) { S.seed2 = 0; console.warn('demoPlus', e.code || e.message); });
 }
-setInterval(function () { if (DEMO && S.ready && !S.fromCache && isAdm()) demoPlus(); }, 3000);
+/* متابعات بشكل استمارة المعلم الأول. الأسماء افتراضية */
+function demoForm() {
+  if (!DEMO || !isAdm() || D.cfg.seed3 || !D.cfg.seed2 || S.seed3) return; var id = function (nm) { var t = teachers().filter(function (x) { return x.d.name === nm; })[0]; return t && t.id; }; S.seed3 = 1;
+  var b = db.batch(), A = CRIT.swork, P = LISTS.per4, F = LISTS.sfiles, now = Date.now();
+  [['منى الكندية', 11, 25, 'الثالث', '١', 'الرياضيات', [0], [0, 1, 2], [0, 1, 2], 'طالب (أ)\nطالبة (ب)\nطالب (ج)', 'تنويع الأسئلة القصيرة', 'نفّذ'], ['منى الكندية', 12, 21, 'الثالث', '٢', 'الرياضيات', [1], [0, 2, 5], [0, 1, 2, 3], 'طالبة (د)\nطالب (هـ)', '', 'نفّذ'], ['أمل الحارثية', 12, 20, 'الأول', '١', 'الرياضيات', [1], [1, 2, 4], [0, 1, 3], 'طالب (و)\nطالبة (ز)', 'استكمال رصد الدرجات في السجل المصاحب', 'نفّذ'], ['سلمى الهنائية', 12, 22, 'الثالث', '١', 'العلوم', [1], [0, 3, 5], [0, 1, 2, 3], 'طالبة (ح)\nطالب (ط)', '', 'نفّذ'], ['ريم السيابية', 12, 23, 'الرابع', '٢', 'العلوم', [1], [1, 5], [1], 'طالب (ي)\nطالبة (ك)', 'تنظيم ملفات الطلبة حسب قائمة الأسماء\nاستكمال رصد الدرجات', 'لم ينفّذ']].forEach(function (x, i) {
+    var t = id(x[0]); if (!t) return; var ix = function (L) { return function (n) { return L[n]; }; }, d = {tc:t, date:dday(x[1], x[2]), g:x[3], cl:x[4], sb:x[5], per:x[6].map(ix(P)), files:x[7].map(ix(F)), ck:{all:A, on:x[8].map(ix(A))}, studs:x[9], exec:x[11]}; if (x[10]) d.dev = x[10];
+    b.set(col('rec').doc('df-' + (i + 1)), {sec:'swork', d:d, tid:t, tids:tidsOf('swork', d, t), vis:'teacher', st:'ok', by:S.uid, at:now, ut:now, y:'2026-2027', s:'الأول'});
+  });
+  var cr = Object.assign({}, D.cfg.crit || {}); if (cr.swork) cr.swork = {l:A};
+  b.set(col('cfg').doc('main'), {seed3:true, crit:cr}, {merge:true}); b.commit().catch(function (e) { S.seed3 = 0; console.warn('demoForm', e.code || e.message); });
+}
+setInterval(function () { if (DEMO && S.ready && !S.fromCache && isAdm()) { demoPlus(); demoForm(); } }, 3000);
