@@ -8,8 +8,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fbf7f0">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* آيفون وآيباد: أيقونة الشاشة الرئيسية لها تخزين منفصل، فتُحفظ بالرابط الخاص نفسه لا برابط manifest */
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1))document.querySelector('link[rel=manifest]').remove();</script>
 <link rel="icon" type="image/png" href="icons/icon-64.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أثر العروة">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +25,7 @@
 <div id="root"></div>
 <noscript><p style="text-align:center">يلزم تفعيل JavaScript لفتح المنصة.</p></noscript>
 <script>
-/* المفتاح العام فقط؛ لا يقرأ شيئًا دون رمز المنصة */
+/* المفتاح العام فقط؛ لا يقرأ شيئًا دون الرابط الخاص */
 window.URWAH={url:"https://jcfjicctftvsmtamvtof.supabase.co",key:"sb_publishable_asgIhfdXLTPbnVKx8NZ4Hw_Fk34V_yY",store:"attachments",app:"./assets/index-DGMTzRAj.js"};
 if(location.hostname==='127.0.0.1')window.URWAH.url=location.origin;
 </script>

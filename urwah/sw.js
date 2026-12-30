@@ -1,5 +1,5 @@
 /* المنصة تفتح دون إنترنت؛ والبيانات يزامنها sync.js */
-var V='urwah-v1',A='assets/';
+var V='urwah-v2',A='assets/';
 var CORE=['./','sync.js','sync.css','manifest.webmanifest','icons/icon-192.png',A+'index-DGMTzRAj.js',A+'index-BUkxW-zn.css',A+'html2canvas-Dz0IaZ2-.js',A+'purify.es-tjoRqKlB.js',A+'index.es-DEkuVamw.js',A+'aistudio/ce5ac305-0cf4-4076-b8e3-d3879b6d88db_d14b342f.jpeg'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE.map(function(u){return new Request(u,{cache:'reload'});}));}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf('urwah-')===0;}).map(function(x){return caches.delete(x);}));}).then(function(){return self.clients.claim();}));});

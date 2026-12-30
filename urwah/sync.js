@@ -1,4 +1,4 @@
-/* منصة مدرسة العروة · الدخول بالرمز والمزامنة بين الأجهزة (Supabase، مخطط urwah مستقل)
+/* منصة مدرسة العروة · الدخول برابط خاص (#k=…) بلا رمز، والمزامنة بين الأجهزة (Supabase، مخطط urwah مستقل)
    - التطبيق نفسه (assets/index-*.js) يحفظ على الجهاز كما كان، وهذا الملف ينقل ما حُفظ إلى السحابة ويعيد ما يصل منها.
    - كل استمارة سجل مستقل f:<id>. تعديلان من جهازين على الاستمارة نفسها يُدمجان حقلًا حقلًا (دمج ثلاثي بأساس محفوظ).
    - لا يُحذف شيء من السحابة إلا بزر الحذف نفسه (__urwahDel)، فلا يمسح جهاز فارغ أو نافذة قديمة عملًا محفوظًا.
@@ -8,7 +8,7 @@
 var C=window.URWAH,LS=localStorage,P='professional-program-impact-',FK=P+'saved-forms-v1',DK=P+'form-draft-v2';
 var KS={'k:schema':P+'form-schema-v1','k:history':P+'form-schema-history-v1','k:archived':P+'archived-values-v1','k:lock':P+'admin-lock-v1'};
 var WATCH={};WATCH[FK]=1;Object.keys(KS).forEach(function(k){WATCH[KS[k]]=1;});
-var TK='urwah:token',token=LS.getItem(TK)||'',MAXF=47185920;
+var TK='urwah:token',LK=/[#&]k=([0-9a-f]{40,64})/,token=LS.getItem(TK)||'',MAXF=47185920;
 /* b: آخر نسخة مشتركة لكل سجل {j,rev}، del: ما حُذف بزر الحذف ولم يصل السحابة، have/up: الملفات الموجودة هنا والمرفوعة */
 var M={rev:0,b:{},del:{},have:{},up:{},big:{}},started=false,running=null,again=false,timer=0,mute=false,failN=0;
 
@@ -75,7 +75,7 @@ function post(url,body){return req(url,{method:'POST',headers:{'Content-Type':'a
   .then(function(j){if(j&&j.error==='auth'){signOut();throw Error('auth');}return j;});}
 function rpc(f,b){return post(C.url+'/rest/v1/rpc/'+f,b);}
 function file(b){b.token=token;return post(C.url+'/functions/v1/urwah-files',b);}
-function signOut(){token='';LS.removeItem(TK);gate('انتهى دخول هذا الجهاز. اكتبي الرمز من جديد؛ وما كتبته محفوظ هنا.');}
+function signOut(){token='';LS.removeItem(TK);gate('الرابط الخاص المحفوظ على هذا الجهاز لم يعد صالحًا. افتحي الرابط الجديد؛ وما كتبته محفوظ هنا.');}
 
 /* ---------- دورة المزامنة ---------- */
 function takeRemote(recs){var L=local(),ch={};
@@ -144,29 +144,22 @@ addEventListener('focus',function(){soon(200);});
 document.addEventListener('visibilitychange',function(){if(token)cycle();});
 setInterval(function(){if(document.visibilityState==='visible'&&token&&!running)cycle();},20000);
 
-/* ---------- الواجهة: شاشة الرمز وحالة المزامنة ---------- */
+/* ---------- الواجهة: شاشة الرابط الخاص وحالة المزامنة ---------- */
 var pill;
 function show(s,t){if(!pill){pill=document.createElement('button');pill.type='button';pill.className='uw-pill print-hidden';pill.setAttribute('aria-live','polite');pill.innerHTML='<i></i><span></span>';pill.addEventListener('click',function(){show('wait','جارٍ المزامنة');cycle();});document.body.appendChild(pill);}
   pill.setAttribute('data-s',s);pill.lastChild.textContent=t;pill.title=t;}
 var loaded=false;
 function openApp(){if(loaded)return;loaded=true;var g=document.getElementById('uwGate');if(g)g.remove();import(C.app).catch(function(){loaded=false;gate('تعذّر تحميل المنصة. تأكدي من الإنترنت ثم أعيدي فتح الصفحة.');});}
-function gate(msg){var old=document.getElementById('uwGate');if(old)old.remove();
-  var st=(/[#&]setup=([0-9a-f]{20,})/.exec(location.hash)||[])[1],g=document.createElement('main');g.id='uwGate';g.className='uw-gate';
-  g.innerHTML='<form class="uw-card"><img src="icons/icon-192.png" alt="" width="84" height="84"><h1></h1><p class="uw-sub"></p><label for="uwPin"></label><input id="uwPin" type="password" dir="ltr" required minlength="'+(st?6:1)+'" maxlength="72" autocomplete="'+(st?'new-password':'current-password')+'">'+
-    (st?'<label for="uwPin2">أعيدي كتابة الرمز</label><input id="uwPin2" type="password" dir="ltr" required maxlength="72" autocomplete="new-password">':'')+'<label class="uw-eye"><input type="checkbox" id="uwEye"> إظهار الرمز</label><button type="submit"></button><p class="uw-msg" role="alert"></p></form>';
-  g.querySelector('h1').textContent='مدرسة العروة للتعليم الأساسي';g.querySelector('.uw-sub').textContent='استمارة متابعة أثر البرنامج المهني';
-  g.querySelector('label').textContent=st?'اختاري رمزًا للمنصة (6 أحرف أو أرقام فأكثر)':'رمز المنصة';
-  var btn=g.querySelector('button'),m=g.querySelector('.uw-msg'),a=g.querySelector('#uwPin'),b=g.querySelector('#uwPin2');btn.textContent=st?'حفظ الرمز وفتح المنصة':'فتح المنصة';m.textContent=msg||'';
-  g.querySelector('#uwEye').addEventListener('change',function(){a.type=this.checked?'text':'password';if(b)b.type=a.type;});
-  g.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var pin=a.value.trim();if(b&&pin!==b.value.trim()){m.textContent='الرمزان غير متطابقين.';return;}
-    btn.disabled=true;m.textContent='';(st?rpc('urwah_setup',{p_setup:st,p_pin:pin}):rpc('urwah_login',{p_pin:pin})).then(function(r){
-      if(!r.token){btn.disabled=false;m.textContent={pin:'الرمز غير صحيح.',locked:'محاولات كثيرة. انتظري 10 دقائق ثم أعيدي المحاولة.',unset:'لم يُختر رمز المنصة بعد. افتحي رابط التجهيز أولًا.',setup:'رابط التجهيز استُعمل من قبل. افتحي المنصة بالرمز الذي اخترتِه.','short':'الرمز قصير. اكتبي 6 أحرف أو أرقام فأكثر.'}[r.error]||'تعذّر الدخول.';if(r.error==='setup')history.replaceState(null,'',location.pathname);return;}
-      token=r.token;LS.setItem(TK,token);history.replaceState(null,'',location.pathname+location.search);g.remove();if(loaded){show('wait','جارٍ المزامنة');cycle();}else first();
-    }).catch(function(){btn.disabled=false;m.textContent='تعذّر الاتصال. تأكدي من الإنترنت ثم أعيدي المحاولة.';});});
-  document.body.appendChild(g);a.focus();}
+function gate(msg){var old=document.getElementById('uwGate');if(old)old.remove();var g=document.createElement('main');g.id='uwGate';g.className='uw-gate';
+  g.innerHTML='<div class="uw-card"><img src="icons/icon-192.png" alt="" width="84" height="84"><h1>مدرسة العروة للتعليم الأساسي</h1><p class="uw-sub">استمارة متابعة أثر البرنامج المهني</p><p class="uw-msg" role="alert"></p></div>';
+  g.querySelector('.uw-msg').textContent=msg;document.body.appendChild(g);}
+/* المفتاح يأتي من الرابط الخاص ويُحفظ على الجهاز، ثم تفتح المنصة منه مباشرة */
+function takeKey(){var m=LK.exec(location.hash);if(!m||m[1]===token)return false;token=m[1];LS.setItem(TK,token);return true;}
+addEventListener('hashchange',function(){if(takeKey())location.reload();});
 /* أول فتح على جهاز ينتظر بيانات السحابة قليلًا قبل عرض التطبيق */
-function first(){show('wait','جارٍ جلب الاستمارات');var done=false,go=function(){if(!done){done=true;openApp();}};
+function first(){show('wait','جارٍ جلب الاستمارات');var done=false,go=function(){if(!done&&token){done=true;openApp();}};
   if(M.rev)go();var p=cycle();var t=setInterval(function(){if(started){clearInterval(t);go();}},80);setTimeout(function(){clearInterval(t);go();},9000);return p;}
-loadM().then(function(){if(/[#&]setup=/.test(location.hash)||!token)gate();else first();});
+takeKey();
+loadM().then(function(){if(token)first();else gate('افتحي المنصة من الرابط الخاص الذي وصلك من المدرسة. يكفي فتحه مرة واحدة على هذا الجهاز.');});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();

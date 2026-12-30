@@ -1,19 +1,13 @@
-/* شاشة الرمز وحالة المزامنة، بألوان الاستمارة نفسها */
+/* شاشة الرابط الخاص وحالة المزامنة، بألوان الاستمارة نفسها */
 .uw-gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:auto;padding:24px 16px;background:#fbf7f0;font-family:"IBM Plex Sans Arabic",sans-serif;color:#3b3029}
 .uw-card{width:min(400px,100%);display:grid;gap:10px;padding:30px 26px;border:1px solid #e1d2bc;border-radius:18px;background:#fff}
 .uw-card img{justify-self:center;border-radius:16px}
 .uw-card h1{margin:6px 0 0;text-align:center;font:700 23px/1.5 Amiri,serif;color:#564285}
 .uw-sub{margin:0 0 10px;text-align:center;font-size:14.5px;color:#6b5239}
-.uw-card label{font-size:14px;font-weight:600}
-.uw-card input:not([type=checkbox]){min-height:48px;padding:0 14px;border:1px solid #d2c6ec;border-radius:12px;background:#fff;font-size:18px;text-align:center;color:inherit}
-.uw-card input:focus-visible,.uw-card button:focus-visible,.uw-pill:focus-visible{outline:3px solid #b9a6e2;outline-offset:2px}
-.uw-card .uw-eye{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:400}
-.uw-eye input{width:18px;height:18px;accent-color:#564285}
-.uw-card button{min-height:50px;border:0;border-radius:12px;background:#564285;color:#fff;font:600 16px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
-.uw-card button:disabled{opacity:.6}
-.uw-msg{min-height:22px;margin:0;text-align:center;font-size:14px;color:#a3392b}
+.uw-msg{min-height:22px;margin:0;text-align:center;font-size:15.5px;line-height:1.8;color:#3b3029}
 .uw-pill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;max-width:min(330px,calc(100vw - 24px));min-height:34px;padding:5px 13px;border:1px solid #e1d2bc;border-radius:999px;background:#fff;font:500 12.5px/1.5 "IBM Plex Sans Arabic",sans-serif;color:#6b5239;text-align:start;cursor:pointer}
 .uw-pill i{flex:none;width:9px;height:9px;border-radius:50%;background:#c08a2b}
 .uw-pill[data-s=ok] i{background:#3f8a5c}.uw-pill[data-s=err] i{background:#b5402f}.uw-pill[data-s=off] i{background:#8b8078}
 @media print{.uw-pill,.uw-gate{display:none!important}}
 @media screen{body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
+.uw-pill:focus-visible{outline:3px solid #b9a6e2;outline-offset:2px}

@@ -3,11 +3,7 @@
 create schema if not exists urwah;
 revoke all on schema urwah from public, anon, authenticated;
 
-create table if not exists urwah.cfg(
-  id int primary key default 1 check (id = 1),
-  pin_hash text, setup_hash text,
-  fails int not null default 0, locked_until timestamptz
-);
+-- مفاتيح الروابط الخاصة (بصمتها فقط). إضافة رابط: insert into urwah.devices(token_hash) values (urwah.h('<48 خانة 0-9a-f>'));
 create table if not exists urwah.devices(
   token_hash text primary key, created_at timestamptz not null default now(), seen_at timestamptz not null default now()
 );
@@ -20,52 +16,16 @@ create sequence if not exists urwah.rev_seq;
 create table if not exists urwah.files(
   k text primary key check (k ~ '^[A-Za-z0-9_.~-]{3,160}$'), size bigint not null, at timestamptz not null default now()
 );
-alter table urwah.cfg enable row level security;
 alter table urwah.devices enable row level security;
 alter table urwah.recs enable row level security;
 alter table urwah.files enable row level security;
-insert into urwah.cfg(id) values (1) on conflict do nothing;
-
 create or replace function urwah.h(t text) returns text language sql immutable set search_path = '' as
 $$ select encode(sha256(convert_to(coalesce(t,''),'UTF8')),'hex') $$;
-
-create or replace function urwah.new_token() returns text language plpgsql security definer set search_path = '' as $$
-declare t text := encode(extensions.gen_random_bytes(32),'hex');
-begin insert into urwah.devices(token_hash) values (urwah.h(t)); return t; end $$;
 
 create or replace function urwah.ok(p_token text) returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   update urwah.devices set seen_at = now() where token_hash = urwah.h(p_token) and seen_at < now() - interval '1 hour';
   return exists(select 1 from urwah.devices where token_hash = urwah.h(p_token));
-end $$;
-
--- اختيار الرمز أول مرة برابط تجهيز يعمل مرة واحدة، ويُخرج الأجهزة السابقة
-create or replace function public.urwah_setup(p_setup text, p_pin text) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare c urwah.cfg;
-begin
-  select * into c from urwah.cfg where id = 1 for update;
-  if c.setup_hash is null or c.setup_hash <> urwah.h(p_setup) then return jsonb_build_object('error','setup'); end if;
-  if length(coalesce(p_pin,'')) < 6 or length(p_pin) > 72 then return jsonb_build_object('error','short'); end if;
-  delete from urwah.devices;
-  update urwah.cfg set pin_hash = extensions.crypt(p_pin, extensions.gen_salt('bf',10)), setup_hash = null, fails = 0, locked_until = null where id = 1;
-  return jsonb_build_object('token', urwah.new_token());
-end $$;
-
-create or replace function public.urwah_login(p_pin text) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare c urwah.cfg;
-begin
-  select * into c from urwah.cfg where id = 1 for update;
-  if c.pin_hash is null then return jsonb_build_object('error','unset'); end if;
-  if c.locked_until > now() then return jsonb_build_object('error','locked'); end if;
-  if c.pin_hash = extensions.crypt(left(coalesce(p_pin,''),72), c.pin_hash) then
-    update urwah.cfg set fails = 0, locked_until = null where id = 1;
-    return jsonb_build_object('token', urwah.new_token());
-  end if;
-  update urwah.cfg set fails = case when c.fails >= 7 then 0 else c.fails + 1 end,
-    locked_until = case when c.fails >= 7 then now() + interval '10 minutes' end where id = 1;
-  return jsonb_build_object('error','pin');
 end $$;
 
 create or replace function public.urwah_pull(p_token text, p_since bigint) returns jsonb
@@ -119,10 +79,10 @@ begin
   return jsonb_build_object('error','op');
 end $$;
 
-revoke all on function urwah.h(text), urwah.new_token(), urwah.ok(text) from public, anon, authenticated;
-revoke all on function public.urwah_setup(text,text), public.urwah_login(text), public.urwah_pull(text,bigint),
+revoke all on function urwah.h(text), urwah.ok(text) from public, anon, authenticated;
+revoke all on function public.urwah_pull(text,bigint),
   public.urwah_push(text,text,bigint,text,boolean), public.urwah_file(text,text,text,bigint) from public, anon, authenticated;
-grant execute on function public.urwah_setup(text,text), public.urwah_login(text), public.urwah_pull(text,bigint),
+grant execute on function public.urwah_pull(text,bigint),
   public.urwah_push(text,text,bigint,text,boolean) to anon, authenticated;
 grant execute on function public.urwah_file(text,text,text,bigint) to service_role;
 
