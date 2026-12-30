@@ -1,5 +1,5 @@
 /* عامل الخدمة لملف إنجاز المعلم الأول (قدى): تعمل الواجهة دون إنترنت بعد أول زيارة. ارفعي رقم الإصدار عند تحديث الملفات. */
-var V='qada-v1';
+var V='qada-v2';
 var CORE=['./','index.html','style.css','safe-sync.js','app.js','manifest.webmanifest','img/school.jpg','img/school-m.jpg','img/lead.jpg','img/bee.jpg','img/assess.jpg','img/growth.jpg','icons/icon-192.png','icons/apple-touch-icon.png','icons/favicon-64.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){});}));}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('qada-')===0&&k!==V;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});

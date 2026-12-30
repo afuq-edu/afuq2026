@@ -159,7 +159,7 @@ footer .fm i{width:34px;height:1px;background:var(--honey)}
 @media (max-width:640px){
   .wrap{padding:0 16px}
   .hero{min-height:0;padding:118px 0 150px}
-  .hero .ph{background-image:url(img/school-m.jpg);background-position:30% center}
+  .hero .ph{background-image:url(img/school-m.jpg);background-position:64% center}
   .hero{padding-top:260px}.hero .ph{bottom:auto;height:420px}.hero .tint{background:linear-gradient(0deg,var(--night) 48%,rgba(28,31,63,.6) 72%,rgba(28,31,63,.25))}
   .hero h1{font-size:2.6rem}
   .who small,.install span{display:none}
