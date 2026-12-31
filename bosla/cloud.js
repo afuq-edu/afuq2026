@@ -17,6 +17,8 @@ return {on:!!F,signed:function(){return !!(F&&ls('rt'));},
  login:function(w){return post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+F.key,{email:MAIL,password:'bosla·'+w,returnSecureToken:true}).then(function(d){tok=d.idToken;exp=Date.now()+(+d.expiresIn-120)*1000;ls('rt',d.refreshToken);});},
  logout:function(){tok=null;ls('rt',null);},
  sendCode:function(c){return commit('codes/'+c,{del:false},{'Content-Type':'application/json'},true).catch(function(e){if(e.code===409)return;throw e;});},
+ /* عدّاد مجهول: معرّف عشوائي والمحطة والفئة */
+ visit:function(id,k,r){return commit('visits/'+id,{k:k,r:r},{'Content-Type':'application/json'},true).catch(function(e){if(e.code===409)return;throw e;});},
  info:function(){return fetch(B+'/pub/info?key='+F.key).then(j).then(dec);},
  put:function(path,o){return auth().then(function(t){return commit(path,o,H(t));});},
  /* ما كُتب بعد وقت الخادم t0، مع دقيقة تداخل */
