@@ -1,9 +1,12 @@
 /* «الديوان» — تطبيق عيسى الخاص لمتابعة إدارة الواتساب.
-   البيانات: Firebase najm-alusbu-8613، مجموعة wad_items (كل سجل: سؤال/طلب/مبلغ/تقرير/ملاحظة/تعليمات)
+   البيانات: Firebase diwan-issa (مشروع مستقل بحصته منذ 2026-12-31)، مجموعة wad_items (كل سجل: سؤال/طلب/مبلغ/تقرير/ملاحظة/تعليمات)
    والاشتراكات في wad_subs. Claude يكتب من أداة tools/diwan/wad.mjs ويرسل الإشعار بـ Web Push. */
 (function () {
 'use strict';
-var FB = {apiKey:"AIzaSyD36s5fxlmZG81sKmpcdBJM8OrTXd0_tYo",authDomain:"najm-alusbu-8613.firebaseapp.com",projectId:"najm-alusbu-8613",storageBucket:"najm-alusbu-8613.firebasestorage.app",messagingSenderId:"133814050788",appId:"1:133814050788:web:74fba9d603434670fb31f1"};
+/* الديوان في مشروعه المستقل. الهاتف الذي لم ينتقل بعد يفتح على القديم، ينقل ما تأخر عليه، ثم يعمل على الجديد (moveOut) */
+var FB_OLD = {apiKey:"AIzaSyD36s5fxlmZG81sKmpcdBJM8OrTXd0_tYo",authDomain:"najm-alusbu-8613.firebaseapp.com",projectId:"najm-alusbu-8613",storageBucket:"najm-alusbu-8613.firebasestorage.app",messagingSenderId:"133814050788",appId:"1:133814050788:web:74fba9d603434670fb31f1"};
+var FB_NEW = {apiKey:"AIzaSyD_lkJm47ONfzqhzPjQZ7Quk_mct59z6bw",authDomain:"diwan-issa.firebaseapp.com",projectId:"diwan-issa",storageBucket:"diwan-issa.firebasestorage.app",messagingSenderId:"951747787039",appId:"1:951747787039:web:e4a1fd1eb3fca93af0182a"};
+var MOVED = localStorage.wadMoved === '1', FB = MOVED ? FB_NEW : FB_OLD;
 var OWNER = 'issa@diwan.ofuq.team';
 var VAPID = 'BLxsM9n3cTKoUbXaZohD5fbT_QFiHLb5GEaAQ9NcUXnsj3jQW5qKaB_O2Ckl6ExTMCa8wyJ0jUO4zonwvfQFnvQ';
 var EMU = /[?&]emu=1/.test(location.search);
@@ -545,6 +548,7 @@ function viewLogin(err) {
     var pw = document.getElementById('lp').value;
     auth.signInWithEmailAndPassword(OWNER, pw).then(function () { localStorage.wadKey = pw; }, function (er) {
       var c = er.code || '';
+      if (MOVED && !/too-many|network/.test(c)) return viaOld(pw);
       viewLogin(c.indexOf('too-many') >= 0 ? 'محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة' : c.indexOf('network') >= 0 ? 'لا اتصال بالإنترنت' : 'كلمة المرور غير صحيحة');
     });
   });
@@ -607,27 +611,56 @@ function keyLogin(key) {
       $app.innerHTML = '<div class="empty" style="padding-top:30vh">' + ic('bell') + 'لا يوجد اتصال الآن. يُعاد فتح الديوان وحده.</div>';
       keyT = setTimeout(function () { if (!auth.currentUser) keyLogin(key); }, /too-many/.test(c) ? 15 * 60000 : Math.min(60000, 4000 * Math.pow(2, keyTry++))); return;
     }
+    if (MOVED) return viaOld(key);
     if (localStorage.wadKey === key) localStorage.removeItem('wadKey');
     viewLogin();
   });
+}
+/* الرابط الخاص وكلمة المرور القديمان يبقيان صالحين: يُفتح بهما القديم فيُسلّم المفتاح الجديد */
+function viaOld(key) { localStorage.wadKey = key; localStorage.removeItem('wadMoved'); location.reload(); }
+/* النقل: يُرفع كل ما كُتب على هذا الهاتف ولم يصل، ثم يُنسخ إلى الجديد ما تغيّر بعد النسخة الكاملة، والأحدث يغلب.
+   أي تعذّر (لا اتصال، أو نفدت حصة القديم) يُبقي الديوان يعمل على القديم، ويُعاد النقل عند الفتح التالي. */
+function moveOut() {
+  var over = false, to = null, col = db.collection('wad_items');
+  $app.innerHTML = '<div class="empty" style="padding-top:30vh">' + ic('sparkle') + 'يُحدَّث الديوان…</div>';
+  var work = db.collection('wad_cfg').doc('move').get({source: 'server'}).then(function (d) {
+    var m = d.exists && d.data(); if (!m || !m.ready || !m.key) return false;
+    return db.waitForPendingWrites().then(function () { return col.where('mt', '>', m.cut).get({source: 'server'}); }).then(function (q) {
+      var app2 = firebase.apps.filter(function (a) { return a.name === 'move'; })[0] || firebase.initializeApp(EMU ? Object.assign({}, FB_NEW, {projectId: 'demo-diwan2'}) : FB_NEW, 'move'), a2 = app2.auth(), d2 = app2.firestore();
+      if (EMU) { a2.useEmulator('http://127.0.0.1:9099', {disableWarnings: true}); d2.useEmulator('127.0.0.1', 8080); }
+      return a2.signInWithEmailAndPassword(OWNER, m.key).then(function () {
+        return q.docs.reduce(function (p, x) { return p.then(function () {
+          if (over) throw new Error('timeout');
+          var ref = d2.collection('wad_items').doc(x.id), v = x.data();
+          return d2.runTransaction(function (t) { return t.get(ref).then(function (n) { if (!n.exists || (n.data().mt || 0) < (v.mt || 0)) t.set(ref, v); }); });
+        }); }, Promise.resolve());
+      }).then(function () { if (over) return false; localStorage.wadKey = m.key; localStorage.removeItem('wadSync'); localStorage.wadMoved = '1'; return true; });
+    });
+  });
+  return Promise.race([work, new Promise(function (ok) { to = setTimeout(function () { over = true; ok(false); }, 25000); })])
+    .catch(function (e) { console.warn('move', e); over = true; return false; }).then(function (ok) { clearTimeout(to); return ok; });
 }
 function boot() {
   if (localStorage.wadTheme) setTheme(localStorage.wadTheme);
   else if (matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
   if (!window.firebase) { $app.innerHTML = '<div class="empty" style="padding-top:30vh">' + ic('bell') + 'تعذّر التحميل. تأكد من الاتصال وأعد فتح التطبيق.</div>'; return; }
-  if (EMU) FB.projectId = 'demo-diwan';
+  if (EMU) FB.projectId = MOVED ? 'demo-diwan2' : 'demo-diwan';
   firebase.initializeApp(FB); auth = firebase.auth(); db = firebase.firestore();
   if (EMU) { auth.useEmulator('http://127.0.0.1:9099', {disableWarnings: true}); db.useEmulator('127.0.0.1', 8080); }
-  else { try { db.enablePersistence({synchronizeTabs: true}).catch(function () {}); } catch (e) {} }
+  try { db.enablePersistence({synchronizeTabs: true}).catch(function () {}); } catch (e) {}
   var key = takeKey();
   window.addEventListener('hashchange', function () { var k = takeKey(); if (k && !auth.currentUser) keyLogin(k); });
   auth.onAuthStateChanged(function (u) {
     if (!u) { if (unsub) { unsub(); unsub = null; } ITEMS = []; READY = false; if (key || localStorage.wadKey) { var k = key || localStorage.wadKey; key = ''; keyLogin(k); } else viewLogin(); return; }
     if (key) { localStorage.wadKey = key; key = ''; }
     clearTimeout(keyT); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    (MOVED ? Promise.resolve(false) : moveOut()).then(function (moved) {
+    if (moved) return location.reload();
+    if (!auth.currentUser) return;
     $app.innerHTML = ''; render(); listen();
     if ('Notification' in window && Notification.permission === 'granted') enablePush(false);
     var m = location.hash.match(/^#\/item\/(.+)/); if (m) { pendingOpen = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname + location.search); tryOpen(); }
+    });
   });
   window.addEventListener('online', render); window.addEventListener('offline', render);
   setInterval(function () { if (document.visibilityState === 'visible' && !document.querySelector('.sheet') && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) render(); }, 60000);
