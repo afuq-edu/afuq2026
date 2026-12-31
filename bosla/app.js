@@ -14,9 +14,9 @@ function snd(n){SND.play(n);}
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on');},3600);}
 
 /* ---------- الحالة ---------- */
-var K='bosla:v1',BLANK=function(){return {role:'',pre:[],preC:-1,hol:[],m11:'adv',s11:[],mode:'11',m12:'',s12:null,b80:false,e80:false,st:{},post:[],postC:-1,chg:-1,code:'',sent:false,talk:''};};
+var K='bosla:v1',BLANK=function(){return {role:'',pre:[],preC:-1,hol:[],m11:'adv',s11:[],mode:'11',m12:'',s12:null,b80:false,e80:false,st:{},post:[],postC:-1,chg:-1,code:'',sent:false,talk:'',jid:''};};
 var S=load();function load(){try{return Object.assign(BLANK(),JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){return BLANK();}}
-function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}track();}
 var INFO=Object.assign({},window.BOSLA_OWNER);try{var io0=JSON.parse(localStorage.getItem('bosla:info')||'{}');if(io0.name||io0.school)INFO=io0;}catch(e){}
 function own(br){return (INFO.name?'مبادرة الأستاذة '+esc(INFO.name)+(br?'<br>':'، ')+'أخصائية التوجيه المهني':'مبادرة توعوية باختيار المواد الدراسية')+(INFO.school?'، '+esc(INFO.school):'');}
 function applyInfo(o){if(o)INFO=o;$('#bSchool').textContent=INFO.school||'اختيار المواد الدراسية';$('#fOwner').innerHTML=own()+'.';$$('.own').forEach(function(e){e.innerHTML=own(1);});}
@@ -63,12 +63,22 @@ function holDone(){return S.hol.length===18&&S.hol.every(function(x){return x>=0
 function simDone(){var c=cur();return c.s.length===3&&c.s.some(isSci);}
 function casesDone(){return D.ST.filter(function(c){return (S.st[c.id]||[]).length===c.s.length;}).length;}
 function done(k){return {pre:preDone,me:holDone,sim:simDone,cases:function(){return casesDone()===3;},decide:postDone}[k]();}
+/* عدّاد الزوار: لا اسم ولا إجابات. معرّف عشوائي والمحطة والفئة، مرة واحدة لكل منها */
+function rid(){var s='',b=crypto.getRandomValues(new Uint8Array(12));for(var i=0;i<12;i++)s+='0123456789abcdefghijklmnopqrstuv'[b[i]&31];return s;}
+var VT=(function(){try{return Object.assign({dev:'',q:{},ok:[]},JSON.parse(localStorage.getItem('bosla:vis')||'{}'));}catch(e){return {dev:'',q:{},ok:[]};}})();
+function vOn(){var f=false;try{f=!!localStorage.getItem('bosla:vt');}catch(e){}return CLOUD.on&&!CLOUD.signed()&&(f||!(navigator.webdriver||/^(localhost|127\.)/.test(location.hostname)));}
+function vSave(){try{localStorage.setItem('bosla:vis',JSON.stringify(VT));}catch(e){}}
+function visit(id,k,r){if(!vOn()||VT.q[id]||VT.ok.indexOf(id)>=0)return;if(Object.keys(VT.q).length>40)return;VT.q[id]=[k,r];vSave();vSend(id);}
+var VF={};
+function vSend(id){var v=VT.q[id];if(VF[id])return;VF[id]=1;CLOUD.visit(id,v[0],v[1]).then(function(){delete VT.q[id];VT.ok.push(id);VT.ok=VT.ok.slice(-80);vSave();},function(){VF[id]=0;});}
+function vDay(k){if(!vOn())return;if(!VT.dev){VT.dev=rid();vSave();}var d=new Date(),p=function(n){return ('0'+n).slice(-2);};visit(VT.dev+'-'+k[0]+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate()),k,k==='parents'?'p':'');}
+function track(){if(!vOn())return;var l=STN.map(function(s){return s[0];}).filter(done);if(S.role)l.unshift('start');if(!l.length)return;if(!S.jid){S.jid=rid();try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}l.forEach(function(k){visit(S.jid+'-'+k,k,S.role);});}
 function firstOpen(){for(var i=0;i<STN.length;i++)if(!done(STN[i][0]))return i;return 4;}
 
 /* ---------- التوجيه والانتقال ---------- */
 var R='',ROUTES={};
 function go(h){location.hash=h;}
-function route(){var h=(location.hash||'#/').replace(/^#\/?/,'').split('?')[0]||'home';var k=h.split('/')[0];if(!ROUTES[k])k='home';var same=R===h;R=h;
+function route(){var h=(location.hash||'#/').replace(/^#\/?/,'').split('?')[0]||'home';var k=h.split('/')[0];if(!ROUTES[k])k='home';var same=R===h;R=h;if(k!=='desk')vDay('open');if(k==='parents')vDay('parents');
   function paint(){$('#toast').classList.remove('on');document.documentElement.setAttribute('data-r',k);view.innerHTML=ROUTES[k](h.split('/')[1]);after(k);if(!same){scrollTo(0,0);view.focus({preventScroll:true});}}
   $$('[data-n]').forEach(function(a){var on=a.getAttribute('data-n')===k||(a.getAttribute('data-n')==='home'&&['pre','me','cases','decide'].indexOf(k)>=0);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(same||RM||!route.once){route.once=1;paint();return;}
@@ -230,7 +240,7 @@ ROUTES.parents=function(){return '<section class="band"><div class="wrap band-g"
   '<section class="wrap sec cnsl"><div><h2>أسئلة تفتح الحوار</h2><ul class="tkq">'+D.PAR.talk.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul><p>وإذا بقي الخلاف، فأخصائي التوجيه المهني في المدرسة طرف محايد يعرف الضوابط ويسمعكما معًا.</p><a class="lnk" href="#/rules">الضوابط كاملة'+ic('next')+'</a></div><img src="img/parents-night.webp" alt="أب وابنته يقرآن بطاقة المواد مساءً وبينهما دلة القهوة" loading="lazy" width="800" height="800"></section>';};
 var RG='11';
 ROUTES.rules=function(){var L=D.RULES[RG==='12'?'g12':'g11'];return '<header class="sh wrap"><h1>ضوابط اختيار المواد '+D.RULES.year+'</h1><p>صياغة ميسّرة لبنود الوثيقة. عند أي اختلاف فالمرجع هو الوثيقة الرسمية وما تبلّغك به المدرسة.</p></header><div class="wrap nar2"><div class="seg two"><button type="button" data-a="rg" data-v="11" class="'+(RG==='11'?'on':'')+'"><b>لطلبة العاشر</b><small>مواد الصف الحادي عشر</small></button><button type="button" data-a="rg" data-v="12" class="'+(RG==='12'?'on':'')+'"><b>لطلبة الحادي عشر</b><small>مواد الصف الثاني عشر</small></button></div><dl class="rl">'+L.map(function(r){return '<div class="rv"><dt>'+r[0]+'</dt><dd>'+r[1]+(r[2].length?'<ul>'+r[2].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')+'</dd></div>';}).join('')+'</dl><blockquote>'+D.RULES.note+'<cite>'+D.RULES.src+'</cite></blockquote><div class="acts cen"><a class="btn big gl" href="docs/dawabit-2027-2028.pdf" target="_blank" rel="noopener">'+ic('book')+'الوثيقة الرسمية PDF</a><a class="btn big" href="#/sim">طبّقها على موادك'+ic('next')+'</a></div></div>';};
-ROUTES.privacy=function(){return '<header class="sh wrap"><h1>الخصوصية</h1><p>لا نجمع بيانات شخصية للطلبة.</p></header><div class="wrap nar2"><dl class="rl"><div><dt>ما يبقى على جهازك</dt><dd>إجاباتك وميولك وموادك وبطاقة قرارك. تُحذف كلها عند «بدء رحلة جديدة».</dd></div><div><dt>ما قد يصل إلى الأخصائي</dt><dd>رمز من ثماني خانات، ولا يُرسل إلا إذا ضغطت زر الإرسال. يحمل عدد الإجابات الصحيحة قبل الرحلة وبعدها، ومستوى الثقة، والفئة. لا اسم فيه ولا مدرسة ولا مواد.</dd></div><div><dt>ما لا نطلبه أبدًا</dt><dd>الاسم، والهاتف، والبريد، والرقم المدني، والصورة، والدرجات.</dd></div></dl><div class="acts"><button type="button" class="btn gl" data-a="fresh">'+ic('re')+'احذف بياناتي من هذا الجهاز</button></div></div>';};
+ROUTES.privacy=function(){return '<header class="sh wrap"><h1>الخصوصية</h1><p>لا نجمع بيانات شخصية للطلبة.</p></header><div class="wrap nar2"><dl class="rl"><div><dt>ما يبقى على جهازك</dt><dd>إجاباتك وميولك وموادك وبطاقة قرارك. تُحذف كلها عند «بدء رحلة جديدة».</dd></div><div><dt>ما قد يصل إلى الأخصائي</dt><dd>رمز من ثماني خانات، ولا يُرسل إلا إذا ضغطت زر الإرسال. يحمل عدد الإجابات الصحيحة قبل الرحلة وبعدها، ومستوى الثقة، والفئة. لا اسم فيه ولا مدرسة ولا مواد.</dd></div><div><dt>ما يُحسب للإحصاء</dt><dd>عدد الزيارات، وبدء الرحلة، والمحطات المكتملة، والفئة (العاشر أو الحادي عشر أو ولي أمر). تُرسل تلقائيًا برقم عشوائي لا يدل على صاحبه، ولا تتضمن أي إجابة.</dd></div><div><dt>ما لا نطلبه أبدًا</dt><dd>الاسم، والهاتف، والبريد، والرقم المدني، والصورة، والدرجات.</dd></div></dl><div class="acts"><button type="button" class="btn gl" data-a="fresh">'+ic('re')+'احذف بياناتي من هذا الجهاز</button></div></div>';};
 
 /* ---------- الأفعال ---------- */
 function turn(f){var q=$('#qz');if(!q||RM){f();re();return;}q.classList.add('out');setTimeout(function(){f();re();var n=$('#qz');if(n)n.classList.add('inn');},210);}
@@ -284,6 +294,6 @@ $('#bIns').onclick=function(){if(DP){DP.prompt();DP=null;return;}dlg('<h2>تثب
 window.APP={S:function(){return S;},routes:ROUTES,hook:HOOK,act:ACT,re:re,esc:esc,N:N,cnt:cnt,ic:ic,snd:snd,toast:toast,dlg:dlg,rd:rdCode,sum:sum,$:$,$$:$$,info:function(){return INFO;},setInfo:function(o){try{localStorage.setItem('bosla:info',JSON.stringify(o));}catch(e){}applyInfo(o);},route:route};
 applyInfo();tools();
 if(CLOUD.on)CLOUD.info().then(function(d){if(d&&(d.school||d.name))window.APP.setInfo({name:d.name||'',school:d.school||''});},function(){});
-document.addEventListener('DOMContentLoaded',route);
+document.addEventListener('DOMContentLoaded',function(){route();track();if(vOn())Object.keys(VT.q).forEach(vSend);});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
